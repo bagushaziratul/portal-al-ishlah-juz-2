@@ -3276,7 +3276,7 @@ export default function App() {
                     type="url"
                     value={pdfInput}
                     onChange={(e) => setPdfInput(e.target.value)}
-                    placeholder="https://drive.google.com/file/d/ID_FILE_PDF_JUZ_2/preview"
+                    placeholder="https://drive.google.com/file/d/11UxEWMO2XQwZei0LwsJ4LzoqnOrmXDVk/preview"
                     className="flex-1 px-3.5 py-2 rounded-xl border border-[#D8C3A5] bg-[#FBF7F0] text-xs text-[#3D0B13] focus:outline-none focus:ring-2 focus:ring-[#5E1420]"
                   />
                   <button
