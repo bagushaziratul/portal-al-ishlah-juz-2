@@ -953,10 +953,10 @@ export default function App() {
   });
 
   const [institutionName, setInstitutionName] = useState(() => {
-    return localStorage.getItem('ishlah_juz2_institution_v7') || 'Metode Al-Ishlah';
+    return localStorage.getItem('ishlah_juz2_institution_v7') || 'LPQQ INDONESIA';
   });
   const [institutionSubtitle, setInstitutionSubtitle] = useState(() => {
-    return localStorage.getItem('ishlah_juz2_inst_sub_v7') || 'Jenjang SD Fase B & C';
+    return localStorage.getItem('ishlah_juz2_inst_sub_v7') || 'JENJANG DASAR TINGKAT 2-3';
   });
 
   const [teachers, setTeachers] = useState(() => {
@@ -1697,7 +1697,7 @@ export default function App() {
             </div>
             <div>
               <span className="text-xs uppercase tracking-widest text-[#E6CFA8] font-bold block">
-                {institutionName} • {institutionSubtitle}
+                {institutionName} . {institutionSubtitle}
               </span>
               <h1 className="text-lg sm:text-xl font-extrabold text-[#FFFDF9] tracking-tight">
                 Portal Mengajar Metode Al-Ishlah
