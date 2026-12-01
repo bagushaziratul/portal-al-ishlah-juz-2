@@ -47,7 +47,7 @@ import {
 // Format wajib: https://drive.google.com/file/d/ID_FILE_ANDA/preview
 // ============================================================================
 const DEFAULT_PDF_JUZ_2_PREVIEW =
-  'https://drive.google.com/file/d/GANTI_DENGAN_ID_FILE_PDF_JUZ_2/preview';
+  'https://drive.google.com/file/d/11UxEWMO2XQwZei0LwsJ4LzoqnOrmXDVk/preview';
 
 // ============================================================================
 // DATABASE KURIKULUM METODE AL-ISHLAH JUZ 2 (KELAS 3–6 SD • HALAMAN 1–48)
