@@ -934,7 +934,7 @@ const DAFTAR_KELAS = [
 ];
 
 // ============================================================================
-// KOMPONEN UTAMA APLIKASI (VERSI v7 — SANDBOX DEMO + KUNCI ADMIN UTAMA)
+// KOMPONEN UTAMA APLIKASI (LPQQ INDONESIA . JENJANG DASAR TINGKAT 2-3)
 // ============================================================================
 export default function App() {
   useEffect(() => {
@@ -946,22 +946,22 @@ export default function App() {
   }, []);
 
   // --------------------------------------------------------------------------
-  // STATE DATA ASLI (TERSIMPAN DI LOCALSTORAGE v7)
+  // STATE DATA ASLI (TERSIMPAN DI LOCALSTORAGE v8)
   // --------------------------------------------------------------------------
   const [usageMode, setUsageMode] = useState(() => {
-    return localStorage.getItem('ishlah_juz2_mode_v7') || 'lembaga';
+    return localStorage.getItem('ishlah_juz2_mode_v8') || 'lembaga';
   });
 
   const [institutionName, setInstitutionName] = useState(() => {
-    return localStorage.getItem('ishlah_juz2_institution_v7') || 'LPQQ INDONESIA';
+    return localStorage.getItem('ishlah_juz2_institution_v8') || 'LPQQ INDONESIA';
   });
   const [institutionSubtitle, setInstitutionSubtitle] = useState(() => {
-    return localStorage.getItem('ishlah_juz2_inst_sub_v7') || 'JENJANG DASAR TINGKAT 2-3';
+    return localStorage.getItem('ishlah_juz2_inst_sub_v8') || 'JENJANG DASAR TINGKAT 2-3';
   });
 
   const [teachers, setTeachers] = useState(() => {
     try {
-      const saved = localStorage.getItem('ishlah_juz2_teachers_v7');
+      const saved = localStorage.getItem('ishlah_juz2_teachers_v8');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -970,7 +970,7 @@ export default function App() {
 
   const [currentUser, setCurrentUser] = useState(() => {
     try {
-      const saved = localStorage.getItem('ishlah_juz2_user_v7');
+      const saved = localStorage.getItem('ishlah_juz2_user_v8');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
@@ -979,7 +979,7 @@ export default function App() {
 
   const [unitProgress, setUnitProgress] = useState(() => {
     try {
-      const saved = localStorage.getItem('ishlah_juz2_progress_v7');
+      const saved = localStorage.getItem('ishlah_juz2_progress_v8');
       return saved ? JSON.parse(saved) : {};
     } catch {
       return {};
@@ -988,7 +988,7 @@ export default function App() {
 
   const [students, setStudents] = useState(() => {
     try {
-      const saved = localStorage.getItem('ishlah_juz2_students_v7');
+      const saved = localStorage.getItem('ishlah_juz2_students_v8');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -1000,8 +1000,8 @@ export default function App() {
   // --------------------------------------------------------------------------
   const [isDemoMode, setIsDemoMode] = useState(false);
   const [demoRole, setDemoRole] = useState('admin');
-  const [demoInstName, setDemoInstName] = useState('SDIT Al-Ishlah (Mode Simulasi)');
-  const [demoInstSub, setDemoInstSub] = useState('Tutorial & Uji Coba Fitur');
+  const [demoInstName, setDemoInstName] = useState('LPQQ INDONESIA (Mode Simulasi)');
+  const [demoInstSub, setDemoInstSub] = useState('JENJANG DASAR TINGKAT 2-3');
   const [demoTeachers, setDemoTeachers] = useState(SANDBOX_TEACHERS);
   const [demoStudents, setDemoStudents] = useState(SANDBOX_STUDENTS);
   const [demoProgress, setDemoProgress] = useState(SANDBOX_PROGRESS);
@@ -1010,7 +1010,7 @@ export default function App() {
   // STATE NAVIGASI & FORMULIR
   // --------------------------------------------------------------------------
   const [activeClass, setActiveClass] = useState(() => {
-    return localStorage.getItem('ishlah_juz2_class_v7') || 'Kelas 3A';
+    return localStorage.getItem('ishlah_juz2_class_v8') || 'Kelas 3A';
   });
 
   const hasAdmin = useMemo(() => {
@@ -1038,6 +1038,7 @@ export default function App() {
 
   const [pdfUrl, setPdfUrl] = useState(() => {
     return (
+      localStorage.getItem('ishlah_juz2_pdf_url_v8') ||
       localStorage.getItem('ishlah_juz2_pdf_url_v7') ||
       localStorage.getItem('ishlah_juz2_pdf_url_v6') ||
       DEFAULT_PDF_JUZ_2_PREVIEW
@@ -1089,39 +1090,39 @@ export default function App() {
   }, [activeTeachers]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_mode_v7', usageMode);
+    localStorage.setItem('ishlah_juz2_mode_v8', usageMode);
   }, [usageMode]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_institution_v7', institutionName);
+    localStorage.setItem('ishlah_juz2_institution_v8', institutionName);
   }, [institutionName]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_inst_sub_v7', institutionSubtitle);
+    localStorage.setItem('ishlah_juz2_inst_sub_v8', institutionSubtitle);
   }, [institutionSubtitle]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_teachers_v7', JSON.stringify(teachers));
+    localStorage.setItem('ishlah_juz2_teachers_v8', JSON.stringify(teachers));
   }, [teachers]);
 
   useEffect(() => {
     if (currentUser) {
-      localStorage.setItem('ishlah_juz2_user_v7', JSON.stringify(currentUser));
+      localStorage.setItem('ishlah_juz2_user_v8', JSON.stringify(currentUser));
     } else {
-      localStorage.removeItem('ishlah_juz2_user_v7');
+      localStorage.removeItem('ishlah_juz2_user_v8');
     }
   }, [currentUser]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_class_v7', activeClass);
+    localStorage.setItem('ishlah_juz2_class_v8', activeClass);
   }, [activeClass]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_progress_v7', JSON.stringify(unitProgress));
+    localStorage.setItem('ishlah_juz2_progress_v8', JSON.stringify(unitProgress));
   }, [unitProgress]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_students_v7', JSON.stringify(students));
+    localStorage.setItem('ishlah_juz2_students_v8', JSON.stringify(students));
   }, [students]);
 
   useEffect(() => {
@@ -1188,8 +1189,8 @@ export default function App() {
   // Masuk ke Mode Simulasi / Tutorial (Tanpa Mendaftar Admin)
   const handleStartDemoTutorial = () => {
     setDemoRole('admin');
-    setDemoInstName('SDIT Al-Ishlah (Mode Simulasi)');
-    setDemoInstSub('Tutorial & Uji Coba Fitur');
+    setDemoInstName('LPQQ INDONESIA (Mode Simulasi)');
+    setDemoInstSub('JENJANG DASAR TINGKAT 2-3');
     setDemoTeachers(SANDBOX_TEACHERS);
     setDemoStudents(SANDBOX_STUDENTS);
     setDemoProgress(SANDBOX_PROGRESS);
@@ -1271,11 +1272,11 @@ export default function App() {
         regInstName.trim() ||
         (regModeChoice === 'perorangan'
           ? `Majelis Al-Qur'an ${regName.trim()}`
-          : 'Lembaga Tahfidz Al-Ishlah');
+          : 'LPQQ INDONESIA');
       const finalSub =
         regModeChoice === 'perorangan'
           ? 'Bimbingan Perorangan / Privat'
-          : 'Jenjang SD Fase B & C';
+          : 'JENJANG DASAR TINGKAT 2-3';
 
       const primaryAdmin = {
         id: `g-admin-${Date.now()}`,
@@ -1442,7 +1443,7 @@ export default function App() {
           updatedAt: shortDate
         }
       }
-    }));
+    });
     if (isDemoMode) setDemoProgress(updater);
     else setUnitProgress(updater);
     showToast(`Status Materi ${unitId} (${activeClass}) diubah menjadi "${newStatus}"`);
@@ -1458,7 +1459,7 @@ export default function App() {
     setPdfUrl(cleanUrl);
     setPdfInput(cleanUrl);
     if (!isDemoMode) {
-      localStorage.setItem('ishlah_juz2_pdf_url_v7', cleanUrl);
+      localStorage.setItem('ishlah_juz2_pdf_url_v8', cleanUrl);
     }
     showToast(
       `Tautan Modul PDF Juz 2 berhasil dimuat${isDemoMode ? ' (Simulasi)' : ' dan disimpan'}!`
@@ -1607,7 +1608,7 @@ export default function App() {
         if (data.pdfUrl) {
           setPdfUrl(data.pdfUrl);
           setPdfInput(data.pdfUrl);
-          localStorage.setItem('ishlah_juz2_pdf_url_v7', data.pdfUrl);
+          localStorage.setItem('ishlah_juz2_pdf_url_v8', data.pdfUrl);
         }
         if (Array.isArray(data.teachers) && data.teachers.length > 0) {
           setTeachers(data.teachers);
@@ -1963,7 +1964,7 @@ export default function App() {
                           onChange={(e) => setRegInstName(e.target.value)}
                           placeholder={
                             regModeChoice === 'lembaga'
-                              ? 'Contoh: SDIT Al-Hikmah'
+                              ? 'Contoh: LPQQ INDONESIA'
                               : 'Contoh: Majelis Ngaji Ust. Abdullah'
                           }
                           className="w-full px-3.5 py-2 rounded-xl border border-[#D8C3A5] bg-white text-sm text-[#3D0B13] focus:outline-none focus:ring-2 focus:ring-[#5E1420]"
@@ -2071,7 +2072,7 @@ export default function App() {
 
         {/* Footer Bawah */}
         <div className="max-w-6xl w-full mx-auto text-center text-xs text-[#EADBC8]/80">
-          Metode Al-Ishlah Juz 2 • Pendalaman Tajwid, Waqof, Ghorib & Tartil Al-Qur'an SD Fase B & C (Kelas 3–6)
+          LPQQ INDONESIA • Metode Al-Ishlah Juz 2 • Jenjang Dasar Tingkat 2–3 (Kelas 3–6 SD)
         </div>
       </div>
     );
@@ -2195,7 +2196,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleExitDemoToRegister}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#4A0E17] hover:bg-[#3A0A11] text-[#FFFDF9] font-extrabold text-[11px] shadow-xs cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#4A0E17] hover:bg-[#3A0A11] text-[#FFFDF9] font-extrabold text-[11px] shadow-sm cursor-pointer"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 <span>
@@ -2211,7 +2212,7 @@ export default function App() {
 
       {/* MODAL PANEL ADMIN */}
       {showAdminModal && isAdmin && (
-        <div className="no-print fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+        <div className="no-print fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
           <div className="bg-[#FFFDF9] text-[#3D0B13] w-full max-w-3xl rounded-3xl shadow-2xl border border-[#E5D5BE] overflow-hidden my-8">
             <div className="bg-[#4A0E17] text-[#FFFDF9] px-6 py-4 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -2271,7 +2272,7 @@ export default function App() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-bold text-[#3D0B13] mb-1">
-                      Nama Sekolah / TPQ / Majelis Privat
+                      Nama Lembaga / Sekolah / Majelis
                     </label>
                     <input
                       type="text"
@@ -2286,7 +2287,7 @@ export default function App() {
                   </div>
                   <div>
                     <label className="block text-xs font-bold text-[#3D0B13] mb-1">
-                      Keterangan Jenjang / Wilayah
+                      Keterangan Jenjang / Tingkat
                     </label>
                     <input
                       type="text"
@@ -2526,7 +2527,7 @@ export default function App() {
                 Portal Mengajar Metode Al-Ishlah
               </h1>
               <p className="text-[11px] sm:text-xs text-[#EADBC8]">
-                {activeInstName} • Kurikulum Juz 2 (Kelas 3–6 SD • Hal. 1–48)
+                {activeInstName} . {activeInstSub} • Kurikulum Juz 2 (Hal. 1–48)
               </p>
             </div>
           </div>
@@ -2555,13 +2556,13 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setShowAdminModal(true)}
-                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7EFE2] hover:bg-[#EFE3D0] text-[#4A0E17] text-xs font-extrabold transition-all cursor-pointer shadow-xs"
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7EFE2] hover:bg-[#EFE3D0] text-[#4A0E17] text-xs font-extrabold transition-all cursor-pointer shadow-sm"
                 title="Kelola Guru, Admin & Cadangan Data"
               >
                 <Settings className="w-3.5 h-3.5" />
                 <span>Panel Admin</span>
                 {pendingTeachers.length > 0 && (
-                  <span className="px-1.5 py-0.2 rounded-full bg-red-600 text-white text-[10px] font-extrabold">
+                  <span className="px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold">
                     {pendingTeachers.length}
                   </span>
                 )}
@@ -2994,7 +2995,7 @@ export default function App() {
                   METODE AL-ISHLAH — JUZ 2 ({currentUnit.halaman.toUpperCase()})
                 </h2>
                 <p className="text-xs text-[#6B212C]">
-                  {activeInstName} • {currentUnit.kelas} ({currentUnit.fase})
+                  {activeInstName} . {activeInstSub} • {currentUnit.kelas} ({currentUnit.fase})
                 </p>
               </div>
 
