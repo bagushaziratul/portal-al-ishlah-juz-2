@@ -38,7 +38,8 @@ import {
   UserCheck,
   UserX,
   Lock,
-  KeyRound
+  KeyRound,
+  Eye
 } from 'lucide-react';
 
 // ============================================================================
@@ -844,14 +845,14 @@ const KURIKULUM_ISHLAH_JUZ_2 = [
 ];
 
 // ============================================================================
-// DATA SIMULASI OPSIONAL (HANYA JIKA PENGGUNA MEMILIH MODE DEMO)
+// DATA SANDBOX SIMULASI SEMENTARA (TIDAK PERNAH TERSIMPAN PERMANEN KE DATABASE)
 // ============================================================================
-const DEMO_TEACHERS = [
+const SANDBOX_TEACHERS = [
   {
-    id: 'g-admin-utama',
-    name: 'Ust. Ahmad Fauzi, M.Pd',
-    code: 'ADM-001',
-    email: 'admin@ishlah.sch.id',
+    id: 'demo-admin',
+    name: 'Ust. Ahmad Fauzi, M.Pd (Simulasi)',
+    code: 'DEMO-ADM',
+    email: 'admin.demo@contoh.sch.id',
     password: '123',
     defaultClass: 'Kelas 3A',
     role: 'admin',
@@ -859,35 +860,31 @@ const DEMO_TEACHERS = [
     status: 'approved'
   },
   {
-    id: 'g-1',
-    name: 'Ust. Hasan Basri, S.Pd.I',
-    code: 'MLM-001',
-    email: 'hasan@ishlah.sch.id',
+    id: 'demo-guru',
+    name: 'Ust. Hasan Basri, S.Pd.I (Simulasi)',
+    code: 'DEMO-001',
+    email: 'guru.demo@contoh.sch.id',
     password: '123',
     defaultClass: 'Kelas 3A',
-    role: 'guru',
-    isPrimaryAdmin: false,
-    status: 'approved'
-  },
-  {
-    id: 'g-2',
-    name: 'Ustzh. Fatimah Az-Zahra, S.Ag',
-    code: 'MLM-002',
-    email: 'fatimah@ishlah.sch.id',
-    password: '123',
-    defaultClass: 'Kelas 4A',
     role: 'guru',
     isPrimaryAdmin: false,
     status: 'approved'
   }
 ];
 
-const DEMO_STUDENTS = [
-  { id: 's-1', nama: 'Muhammad Al-Fatih', kelas: 'Kelas 3A', halaman: 4, status: 'Lancar / Naik', catatan: 'Sudah paham 4 pengecualian Idzhar Mutlaq', penyimak: 'Ust. Hasan Basri, S.Pd.I', tanggal: '01 Des 2026' },
-  { id: 's-2', nama: 'Aisyah Humaira', kelas: 'Kelas 3A', halaman: 6, status: 'Lancar / Naik', catatan: 'Dengung Iqlab stabil 2 harokat', penyimak: 'Ust. Hasan Basri, S.Pd.I', tanggal: '01 Des 2026' },
-  { id: 's-3', nama: 'Zaidan Ar-Rasyid', kelas: 'Kelas 3A', halaman: 3, status: 'Mengulang', catatan: 'Perlu memperjelas Idzhar bertemu huruf غ dan خ', penyimak: 'Ust. Hasan Basri, S.Pd.I', tanggal: '01 Des 2026' },
-  { id: 's-4', nama: 'Khadijah Nurul Ilmi', kelas: 'Kelas 4A', halaman: 15, status: 'Lancar / Naik', catatan: 'Mampu membedakan Mad Layyin & Mad Aridh', penyimak: 'Ustzh. Fatimah Az-Zahra, S.Ag', tanggal: '01 Des 2026' }
+const SANDBOX_STUDENTS = [
+  { id: 'ds-1', nama: 'Muhammad Al-Fatih (Contoh)', kelas: 'Kelas 3A', halaman: 4, status: 'Lancar / Naik', catatan: 'Sudah paham 4 pengecualian Idzhar Mutlaq', penyimak: 'Ust. Hasan Basri (Simulasi)', tanggal: '01 Des 2026' },
+  { id: 'ds-2', nama: 'Aisyah Humaira (Contoh)', kelas: 'Kelas 3A', halaman: 6, status: 'Lancar / Naik', catatan: 'Dengung Iqlab stabil 2 harokat', penyimak: 'Ust. Hasan Basri (Simulasi)', tanggal: '01 Des 2026' },
+  { id: 'ds-3', nama: 'Zaidan Ar-Rasyid (Contoh)', kelas: 'Kelas 3A', halaman: 3, status: 'Mengulang', catatan: 'Perlu memperjelas Idzhar bertemu huruf غ dan خ', penyimak: 'Ust. Hasan Basri (Simulasi)', tanggal: '01 Des 2026' },
+  { id: 'ds-4', nama: 'Khadijah Nurul Ilmi (Contoh)', kelas: 'Kelas 4A', halaman: 15, status: 'Lancar / Naik', catatan: 'Mampu membedakan Mad Layyin & Mad Aridh', penyimak: 'Ust. Ahmad Fauzi (Simulasi)', tanggal: '01 Des 2026' }
 ];
+
+const SANDBOX_PROGRESS = {
+  'Kelas 3A': {
+    1: { status: 'Tuntas', updatedBy: 'Ust. Hasan Basri (Simulasi)', updatedAt: '15 Okt 2026' },
+    2: { status: 'Sedang Berjalan', updatedBy: 'Ust. Hasan Basri (Simulasi)', updatedAt: '01 Des 2026' }
+  }
+};
 
 const DAFTAR_KELAS = [
   'Kelas 3A',
@@ -912,21 +909,23 @@ export default function App() {
     document.head.appendChild(link);
   }, []);
 
-  // State Utama Akun & Lembaga (Dimulai kosong agar pendaftar PERTAMA menjadi Admin Utama)
+  // --------------------------------------------------------------------------
+  // STATE DATA ASLI (TERSIMPAN DI LOCALSTORAGE)
+  // --------------------------------------------------------------------------
   const [usageMode, setUsageMode] = useState(() => {
-    return localStorage.getItem('ishlah_juz2_mode_v5') || 'lembaga';
+    return localStorage.getItem('ishlah_juz2_mode_v6') || 'lembaga';
   });
 
   const [institutionName, setInstitutionName] = useState(() => {
-    return localStorage.getItem('ishlah_juz2_institution_v5') || 'Metode Al-Ishlah';
+    return localStorage.getItem('ishlah_juz2_institution_v6') || 'Metode Al-Ishlah';
   });
   const [institutionSubtitle, setInstitutionSubtitle] = useState(() => {
-    return localStorage.getItem('ishlah_juz2_inst_sub_v5') || 'Jenjang SD Fase B & C';
+    return localStorage.getItem('ishlah_juz2_inst_sub_v6') || 'Jenjang SD Fase B & C';
   });
 
   const [teachers, setTeachers] = useState(() => {
     try {
-      const saved = localStorage.getItem('ishlah_juz2_teachers_v5');
+      const saved = localStorage.getItem('ishlah_juz2_teachers_v6');
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -935,23 +934,54 @@ export default function App() {
 
   const [currentUser, setCurrentUser] = useState(() => {
     try {
-      const saved = localStorage.getItem('ishlah_juz2_user_v5');
+      const saved = localStorage.getItem('ishlah_juz2_user_v6');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
     }
   });
 
-  const [activeClass, setActiveClass] = useState(() => {
-    return localStorage.getItem('ishlah_juz2_class_v5') || 'Kelas 3A';
+  const [unitProgress, setUnitProgress] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ishlah_juz2_progress_v6');
+      return saved ? JSON.parse(saved) : {};
+    } catch {
+      return {};
+    }
   });
 
-  // Cek apakah sudah ada Admin terdaftar di sistem
+  const [students, setStudents] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ishlah_juz2_students_v6');
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // --------------------------------------------------------------------------
+  // STATE MODE SIMULASI / TUTORIAL SEMENTARA (SANDBOX MEMORI — TIDAK DISIMPAN)
+  // --------------------------------------------------------------------------
+  const [isDemoMode, setIsDemoMode] = useState(false);
+  const [demoRole, setDemoRole] = useState('admin'); // 'admin' | 'guru'
+  const [demoInstName, setDemoInstName] = useState('SDIT Al-Ishlah (Mode Simulasi)');
+  const [demoInstSub, setDemoInstSub] = useState('Tutorial & Uji Coba Fitur');
+  const [demoTeachers, setDemoTeachers] = useState(SANDBOX_TEACHERS);
+  const [demoStudents, setDemoStudents] = useState(SANDBOX_STUDENTS);
+  const [demoProgress, setDemoProgress] = useState(SANDBOX_PROGRESS);
+
+  // --------------------------------------------------------------------------
+  // STATE NAVIGASI & FORMULIR
+  // --------------------------------------------------------------------------
+  const [activeClass, setActiveClass] = useState(() => {
+    return localStorage.getItem('ishlah_juz2_class_v6') || 'Kelas 3A';
+  });
+
+  // Cek apakah sudah ada Admin ASLI terdaftar di sistem
   const hasAdmin = useMemo(() => {
     return teachers.some((t) => t.role === 'admin' && t.status === 'approved');
   }, [teachers]);
 
-  // Tab Auth: Jika belum ada Admin, langsung arahkan ke tab pendaftaran Admin Pertama
   const [authTab, setAuthTab] = useState(() => (hasAdmin ? 'login' : 'register'));
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
@@ -960,7 +990,7 @@ export default function App() {
   const [authSuccess, setAuthSuccess] = useState('');
 
   // Form Pendaftaran
-  const [regModeChoice, setRegModeChoice] = useState('lembaga'); // 'lembaga' | 'perorangan' (Hanya dipakai saat belum ada Admin)
+  const [regModeChoice, setRegModeChoice] = useState('lembaga');
   const [regInstName, setRegInstName] = useState('');
   const [regName, setRegName] = useState('');
   const [regCode, setRegCode] = useState('');
@@ -973,92 +1003,89 @@ export default function App() {
   const [kelasFilter, setKelasFilter] = useState('Semua');
 
   const [pdfUrl, setPdfUrl] = useState(() => {
-    return localStorage.getItem('ishlah_juz2_pdf_url_v5') || DEFAULT_PDF_JUZ_2_PREVIEW;
+    return localStorage.getItem('ishlah_juz2_pdf_url_v6') || DEFAULT_PDF_JUZ_2_PREVIEW;
   });
   const [pdfInput, setPdfInput] = useState(pdfUrl);
 
-  const [unitProgress, setUnitProgress] = useState(() => {
-    try {
-      const saved = localStorage.getItem('ishlah_juz2_progress_v5');
-      return saved ? JSON.parse(saved) : {};
-    } catch {
-      return {};
-    }
-  });
-
-  const [students, setStudents] = useState(() => {
-    try {
-      const saved = localStorage.getItem('ishlah_juz2_students_v5');
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
   const [newStudentName, setNewStudentName] = useState('');
   const [searchStudent, setSearchStudent] = useState('');
   const [copiedId, setCopiedId] = useState(null);
 
-  // Modal Panel Admin (Khusus Admin)
+  // Modal Panel Admin
   const [showAdminModal, setShowAdminModal] = useState(false);
   const [modalNewName, setModalNewName] = useState('');
   const [modalNewCode, setModalNewCode] = useState('');
   const [modalNewEmail, setModalNewEmail] = useState('');
   const [modalNewPass, setModalNewPass] = useState('123');
   const [modalNewClass, setModalNewClass] = useState('Kelas 3A');
-  const [modalNewRole, setModalNewRole] = useState('guru'); // 'guru' | 'admin'
+  const [modalNewRole, setModalNewRole] = useState('guru');
   const fileImportRef = useRef(null);
 
   const [secondsLeft, setSecondsLeft] = useState(70 * 60);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
-
   const [projectorMode, setProjectorMode] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
-  // Hak Akses Penuh Admin
+  // --------------------------------------------------------------------------
+  // RESOLVER DATA AKTIF (MEMILIH DATA SANDBOX JIKA DEMO, DATA ASLI JIKA LOGIN)
+  // --------------------------------------------------------------------------
+  const activeUser = useMemo(() => {
+    if (isDemoMode) {
+      return demoRole === 'admin' ? SANDBOX_TEACHERS[0] : SANDBOX_TEACHERS[1];
+    }
+    return currentUser;
+  }, [isDemoMode, demoRole, currentUser]);
+
+  const activeInstName = isDemoMode ? demoInstName : institutionName;
+  const activeInstSub = isDemoMode ? demoInstSub : institutionSubtitle;
+  const activeTeachers = isDemoMode ? demoTeachers : teachers;
+  const activeStudents = isDemoMode ? demoStudents : students;
+  const activeProgress = isDemoMode ? demoProgress : unitProgress;
+
   const isAdmin = useMemo(() => {
-    if (!currentUser) return false;
-    return currentUser.role === 'admin';
-  }, [currentUser]);
+    if (!activeUser) return false;
+    return activeUser.role === 'admin';
+  }, [activeUser]);
 
-  // Daftar guru baru menunggu persetujuan Admin
   const pendingTeachers = useMemo(() => {
-    return teachers.filter((t) => t.status === 'pending');
-  }, [teachers]);
+    return activeTeachers.filter((t) => t.status === 'pending');
+  }, [activeTeachers]);
 
+  // Sinkronisasi LocalStorage HANYA untuk data asli (bukan Mode Demo)
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_mode_v5', usageMode);
+    localStorage.setItem('ishlah_juz2_mode_v6', usageMode);
   }, [usageMode]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_institution_v5', institutionName);
+    localStorage.setItem('ishlah_juz2_institution_v6', institutionName);
   }, [institutionName]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_inst_sub_v5', institutionSubtitle);
+    localStorage.setItem('ishlah_juz2_inst_sub_v6', institutionSubtitle);
   }, [institutionSubtitle]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_teachers_v5', JSON.stringify(teachers));
+    localStorage.setItem('ishlah_juz2_teachers_v6', JSON.stringify(teachers));
   }, [teachers]);
 
   useEffect(() => {
     if (currentUser) {
-      localStorage.setItem('ishlah_juz2_user_v5', JSON.stringify(currentUser));
+      localStorage.setItem('ishlah_juz2_user_v6', JSON.stringify(currentUser));
     } else {
-      localStorage.removeItem('ishlah_juz2_user_v5');
+      localStorage.removeItem('ishlah_juz2_user_v6');
     }
   }, [currentUser]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_class_v5', activeClass);
+    localStorage.setItem('ishlah_juz2_class_v6', activeClass);
   }, [activeClass]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_progress_v5', JSON.stringify(unitProgress));
+    localStorage.setItem('ishlah_juz2_progress_v6', JSON.stringify(unitProgress));
   }, [unitProgress]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_students_v5', JSON.stringify(students));
+    localStorage.setItem('ishlah_juz2_students_v6', JSON.stringify(students));
   }, [students]);
 
   useEffect(() => {
@@ -1122,29 +1149,40 @@ export default function App() {
     }
   };
 
-  // Muat Data Simulasi (Opsional untuk pengujian cepat)
-  const handleLoadDemoData = () => {
-    setUsageMode('lembaga');
-    setInstitutionName('SDIT Al-Ishlah Indonesia');
-    setInstitutionSubtitle('Jenjang SD Fase B & C');
-    setTeachers(DEMO_TEACHERS);
-    setStudents(DEMO_STUDENTS);
-    setUnitProgress({
-      'Kelas 3A': {
-        1: { status: 'Tuntas', updatedBy: 'Ust. Hasan Basri, S.Pd.I', updatedAt: '15 Okt 2026' },
-        2: { status: 'Sedang Berjalan', updatedBy: 'Ust. Hasan Basri, S.Pd.I', updatedAt: '01 Des 2026' }
-      }
-    });
-    setLoginEmail('admin@ishlah.sch.id');
-    setLoginPassword('123');
-    setAuthTab('login');
-    setAuthError('');
-    setAuthSuccess(
-      'Data simulasi berhasil dimuat! Admin Utama sudah terdaftar (admin@ishlah.sch.id / sandi: 123). Pendaftaran Admin baru kini otomatis terkunci.'
+  // Masuk ke Mode Simulasi / Tutorial (Tanpa Mengubah Data Asli & Tanpa Mendaftar Admin)
+  const handleStartDemoTutorial = () => {
+    setDemoRole('admin');
+    setDemoInstName('SDIT Al-Ishlah (Mode Simulasi)');
+    setDemoInstSub('Tutorial & Uji Coba Fitur');
+    setDemoTeachers(SANDBOX_TEACHERS);
+    setDemoStudents(SANDBOX_STUDENTS);
+    setDemoProgress(SANDBOX_PROGRESS);
+    setActiveClass('Kelas 3A');
+    syncDefaultUnitByClass('Kelas 3A');
+    setActiveStep('silabus');
+    setIsDemoMode(true);
+    showToast(
+      'Mode Simulasi aktif! Anda bebas mencoba semua fitur tanpa mendaftar sebagai Admin.'
     );
   };
 
-  // Handler Login
+  // Keluar dari Mode Simulasi & Arahkan ke Pendaftaran Admin Utama (jika belum ada Admin)
+  const handleExitDemoToRegister = () => {
+    setIsDemoMode(false);
+    setIsTimerRunning(false);
+    setShowAdminModal(false);
+    setAuthError('');
+    if (!hasAdmin) {
+      setAuthTab('register');
+      setAuthSuccess(
+        'Simulasi selesai. Silakan daftarkan diri Anda sebagai Admin Utama untuk mulai menggunakan aplikasi secara resmi.'
+      );
+    } else {
+      setAuthTab('login');
+    }
+  };
+
+  // Handler Login Asli
   const handleLoginSubmit = (e) => {
     e.preventDefault();
     setAuthError('');
@@ -1164,6 +1202,7 @@ export default function App() {
       );
       return;
     }
+    setIsDemoMode(false);
     setCurrentUser(found);
     setActiveClass(loginClass);
     syncDefaultUnitByClass(loginClass);
@@ -1174,7 +1213,7 @@ export default function App() {
     );
   };
 
-  // Handler Pendaftaran:
+  // Handler Pendaftaran Asli:
   // - Jika BELUM ada Admin (!hasAdmin): Pendaftar pertama otomatis menjadi ADMIN UTAMA.
   // - Jika SUDAH ada Admin (hasAdmin): Pendaftar hanya bisa menjadi GURU (status pending).
   const handleRegisterSubmit = (e) => {
@@ -1196,7 +1235,6 @@ export default function App() {
     }
 
     if (!hasAdmin) {
-      // PENDAFTAR PERTAMA -> OTOMATIS MENJADI ADMIN UTAMA
       const finalInstName =
         regInstName.trim() ||
         (regModeChoice === 'perorangan'
@@ -1219,6 +1257,7 @@ export default function App() {
         status: 'approved'
       };
 
+      setIsDemoMode(false);
       setUsageMode(regModeChoice);
       setInstitutionName(finalInstName);
       setInstitutionSubtitle(finalSub);
@@ -1230,7 +1269,6 @@ export default function App() {
         `Selamat! ${primaryAdmin.name} terdaftar sebagai Admin Utama. Pendaftaran Admin baru kini otomatis terkunci.`
       );
     } else {
-      // SUDAH ADA ADMIN -> HANYA BISA DAFTAR SEBAGAI GURU (MENUNGGU ACC ADMIN)
       const newGuruPending = {
         id: `g-${Date.now()}`,
         name: regName.trim(),
@@ -1256,12 +1294,12 @@ export default function App() {
     }
   };
 
-  // Aksi Khusus Admin: Tambah Guru/Admin, ACC Pendaftar, Angkat Jadi Admin, Hapus
+  // Aksi Panel Admin (Mendukung Mode Asli maupun Mode Simulasi)
   const handleAdminAddAccount = (e) => {
     e.preventDefault();
     if (!isAdmin) return;
     if (!modalNewName.trim() || !modalNewEmail.trim()) return;
-    const exists = teachers.some(
+    const exists = activeTeachers.some(
       (t) => t.email.toLowerCase() === modalNewEmail.trim().toLowerCase()
     );
     if (exists) {
@@ -1274,8 +1312,8 @@ export default function App() {
       code:
         modalNewCode.trim().toUpperCase() ||
         (modalNewRole === 'admin'
-          ? `ADM-00${teachers.length + 1}`
-          : `MLM-00${teachers.length + 1}`),
+          ? `ADM-00${activeTeachers.length + 1}`
+          : `MLM-00${activeTeachers.length + 1}`),
       email: modalNewEmail.trim(),
       password: modalNewPass.trim() || '123',
       defaultClass: modalNewClass,
@@ -1283,7 +1321,13 @@ export default function App() {
       isPrimaryAdmin: false,
       status: 'approved'
     };
-    setTeachers((prev) => [...prev, createdAcc]);
+
+    if (isDemoMode) {
+      setDemoTeachers((prev) => [...prev, createdAcc]);
+    } else {
+      setTeachers((prev) => [...prev, createdAcc]);
+    }
+
     setModalNewName('');
     setModalNewCode('');
     setModalNewEmail('');
@@ -1292,15 +1336,16 @@ export default function App() {
     showToast(
       `${createdAcc.name} ditambahkan sebagai ${
         createdAcc.role === 'admin' ? 'Admin (Akses Penuh)' : 'Guru Terdaftar'
-      }.`
+      }${isDemoMode ? ' (Simulasi)' : ''}.`
     );
   };
 
   const handleApproveTeacher = (teacherId, teacherName) => {
     if (!isAdmin) return;
-    setTeachers((prev) =>
-      prev.map((t) => (t.id === teacherId ? { ...t, status: 'approved' } : t))
-    );
+    const updater = (prev) =>
+      prev.map((t) => (t.id === teacherId ? { ...t, status: 'approved' } : t));
+    if (isDemoMode) setDemoTeachers(updater);
+    else setTeachers(updater);
     showToast(`Pendaftaran ${teacherName} DISETUJUI (status: Guru).`);
   };
 
@@ -1316,11 +1361,12 @@ export default function App() {
         ? `Angkat "${targetTeacher.name}" menjadi ADMIN (mendapatkan akses penuh mengelola guru & siswa)?`
         : `Turunkan "${targetTeacher.name}" menjadi GURU BIASA (hanya akses mengajar)?`;
     if (window.confirm(confirmMsg)) {
-      setTeachers((prev) =>
+      const updater = (prev) =>
         prev.map((t) =>
           t.id === targetTeacher.id ? { ...t, role: nextRole } : t
-        )
-      );
+        );
+      if (isDemoMode) setDemoTeachers(updater);
+      else setTeachers(updater);
       showToast(
         `Peran ${targetTeacher.name} diubah menjadi ${
           nextRole === 'admin' ? 'Admin' : 'Guru'
@@ -1335,15 +1381,17 @@ export default function App() {
       showToast('Admin Utama pertama tidak dapat dihapus.');
       return;
     }
-    if (currentUser && targetTeacher.id === currentUser.id) {
-      showToast('Tidak dapat menghapus akun yang sedang aktif login.');
+    if (activeUser && targetTeacher.id === activeUser.id) {
+      showToast('Tidak dapat menghapus akun yang sedang aktif.');
       return;
     }
     const msg = isPending
       ? `Tolak permohonan pendaftaran "${targetTeacher.name}"?`
       : `Hapus akun "${targetTeacher.name}" dari sistem?`;
     if (window.confirm(msg)) {
-      setTeachers((prev) => prev.filter((t) => t.id !== targetTeacher.id));
+      const updater = (prev) => prev.filter((t) => t.id !== targetTeacher.id);
+      if (isDemoMode) setDemoTeachers(updater);
+      else setTeachers(updater);
       showToast(
         isPending
           ? `Permohonan ${targetTeacher.name} ditolak.`
@@ -1353,17 +1401,19 @@ export default function App() {
   };
 
   const handleStatusChange = (unitId, newStatus) => {
-    setUnitProgress((prev) => ({
+    const updater = (prev) => ({
       ...prev,
       [activeClass]: {
         ...(prev[activeClass] || {}),
         [unitId]: {
           status: newStatus,
-          updatedBy: currentUser.name,
+          updatedBy: activeUser.name,
           updatedAt: shortDate
         }
       }
     }));
+    if (isDemoMode) setDemoProgress(updater);
+    else setUnitProgress(updater);
     showToast(`Status Materi ${unitId} (${activeClass}) diubah menjadi "${newStatus}"`);
   };
 
@@ -1376,8 +1426,12 @@ export default function App() {
     }
     setPdfUrl(cleanUrl);
     setPdfInput(cleanUrl);
-    localStorage.setItem('ishlah_juz2_pdf_url_v5', cleanUrl);
-    showToast('Tautan Modul PDF Juz 2 Google Drive berhasil disimpan!');
+    if (!isDemoMode) {
+      localStorage.setItem('ishlah_juz2_pdf_url_v6', cleanUrl);
+    }
+    showToast(
+      `Tautan Modul PDF Juz 2 berhasil dimuat${isDemoMode ? ' (Simulasi)' : ' dan disimpan'}!`
+    );
   };
 
   const classStats = useMemo(() => {
@@ -1390,7 +1444,7 @@ export default function App() {
       : 'Kelas 6 SD';
 
     const relevantUnits = KURIKULUM_ISHLAH_JUZ_2.filter((u) => u.kelas === gradeTarget);
-    const classMap = unitProgress[activeClass] || {};
+    const classMap = activeProgress[activeClass] || {};
     let tuntas = 0;
     let berjalan = 0;
     relevantUnits.forEach((u) => {
@@ -1402,7 +1456,7 @@ export default function App() {
       ? Math.round((tuntas / relevantUnits.length) * 100)
       : 0;
     return { tuntas, berjalan, total: relevantUnits.length, percent, gradeTarget };
-  }, [unitProgress, activeClass]);
+  }, [activeProgress, activeClass]);
 
   const filteredUnits = useMemo(() => {
     if (kelasFilter === 'Semua') return KURIKULUM_ISHLAH_JUZ_2;
@@ -1410,12 +1464,11 @@ export default function App() {
   }, [kelasFilter]);
 
   const classStudents = useMemo(() => {
-    return students
+    return activeStudents
       .filter((s) => s.kelas === activeClass)
       .filter((s) => s.nama.toLowerCase().includes(searchStudent.toLowerCase()));
-  }, [students, activeClass, searchStudent]);
+  }, [activeStudents, activeClass, searchStudent]);
 
-  // Hanya Admin yang boleh menambah & menghapus siswa
   const handleAddStudent = (e) => {
     e.preventDefault();
     if (!isAdmin) return;
@@ -1434,10 +1487,11 @@ export default function App() {
       halaman: defaultHal,
       status: 'Lancar / Naik',
       catatan: "Mulai bimbingan bersama Mu'allim",
-      penyimak: currentUser.name,
+      penyimak: activeUser.name,
       tanggal: shortDate
     };
-    setStudents((prev) => [newStudent, ...prev]);
+    if (isDemoMode) setDemoStudents((prev) => [newStudent, ...prev]);
+    else setStudents((prev) => [newStudent, ...prev]);
     setNewStudentName('');
     showToast(`Siswa "${newStudent.nama}" ditambahkan ke ${activeClass}`);
   };
@@ -1445,28 +1499,30 @@ export default function App() {
   const handleDeleteStudent = (studentId, studentName) => {
     if (!isAdmin) return;
     if (window.confirm(`Hapus siswa "${studentName}" dari daftar ${activeClass}?`)) {
-      setStudents((prev) => prev.filter((s) => s.id !== studentId));
+      const updater = (prev) => prev.filter((s) => s.id !== studentId);
+      if (isDemoMode) setDemoStudents(updater);
+      else setStudents(updater);
       showToast(`Siswa "${studentName}" telah dihapus.`);
     }
   };
 
-  // Guru & Admin sama-sama boleh menilai progres talaqqi siswa yang sudah terdaftar
   const handleUpdateStudent = (studentId, field, value) => {
-    setStudents((prev) =>
+    const updater = (prev) =>
       prev.map((s) => {
         if (s.id !== studentId) return s;
         return {
           ...s,
           [field]: value,
-          penyimak: currentUser.name,
+          penyimak: activeUser.name,
           tanggal: shortDate
         };
-      })
-    );
+      });
+    if (isDemoMode) setDemoStudents(updater);
+    else setStudents(updater);
   };
 
   const handleCopyWA = (student) => {
-    const textWA = `*LAPORAN TALAQQI AL-QUR'AN (${institutionName.toUpperCase()} — JUZ 2)*\nAssalamu'alaikum Wr. Wb. Ayah/Bunda dari ananda *${student.nama}* (${student.kelas}).\n\nBerikut catatan capaian belajar mengaji hari ini (${student.tanggal}):\n• *Capaian Buku:* Juz 2 Halaman ${student.halaman}\n• *Hasil Simakan:* ${student.status}\n• *Catatan Mu'allim:* ${student.catatan || 'Alhamdulillah lancar, pertahankan ketepatan tajwid dan kelantangan suara.'}\n• *Guru Penyimak:* ${student.penyimak}\n\nMohon pendampingan muroja'ah di rumah selama 10 menit agar bacaan semakin fasih. Jazakumullahu Khairan.`;
+    const textWA = `*LAPORAN TALAQQI AL-QUR'AN (${activeInstName.toUpperCase()} — JUZ 2)*\nAssalamu'alaikum Wr. Wb. Ayah/Bunda dari ananda *${student.nama}* (${student.kelas}).\n\nBerikut catatan capaian belajar mengaji hari ini (${student.tanggal}):\n• *Capaian Buku:* Juz 2 Halaman ${student.halaman}\n• *Hasil Simakan:* ${student.status}\n• *Catatan Mu'allim:* ${student.catatan || 'Alhamdulillah lancar, pertahankan ketepatan tajwid dan kelantangan suara.'}\n• *Guru Penyimak:* ${student.penyimak}\n\nMohon pendampingan muroja'ah di rumah selama 10 menit agar bacaan semakin fasih. Jazakumullahu Khairan.`;
 
     try {
       navigator.clipboard.writeText(textWA);
@@ -1478,18 +1534,17 @@ export default function App() {
     }
   };
 
-  // Ekspor, Impor & Reset Pabrik (Khusus Admin)
   const handleExportBackup = () => {
     const payload = {
       app: 'Portal Metode Al-Ishlah Juz 2',
       exportedAt: new Date().toISOString(),
       usageMode,
-      institutionName,
-      institutionSubtitle,
+      institutionName: activeInstName,
+      institutionSubtitle: activeInstSub,
       pdfUrl,
-      teachers,
-      students,
-      unitProgress
+      teachers: activeTeachers,
+      students: activeStudents,
+      unitProgress: activeProgress
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: 'application/json'
@@ -1497,13 +1552,18 @@ export default function App() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `backup-ishlah-juz2-${institutionName.toLowerCase().replace(/\s+/g, '-')}.json`;
+    a.download = `backup-ishlah-juz2-${activeInstName.toLowerCase().replace(/\s+/g, '-')}.json`;
     a.click();
     URL.revokeObjectURL(url);
     showToast('File cadangan data (.json) berhasil diunduh!');
   };
 
   const handleImportBackup = (e) => {
+    if (isDemoMode) {
+      showToast('Impor data hanya berlaku pada akun Admin resmi (di luar Mode Simulasi).');
+      e.target.value = '';
+      return;
+    }
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -1516,7 +1576,7 @@ export default function App() {
         if (data.pdfUrl) {
           setPdfUrl(data.pdfUrl);
           setPdfInput(data.pdfUrl);
-          localStorage.setItem('ishlah_juz2_pdf_url_v5', data.pdfUrl);
+          localStorage.setItem('ishlah_juz2_pdf_url_v6', data.pdfUrl);
         }
         if (Array.isArray(data.teachers) && data.teachers.length > 0) {
           setTeachers(data.teachers);
@@ -1537,6 +1597,11 @@ export default function App() {
   };
 
   const handleFactoryReset = () => {
+    if (isDemoMode) {
+      handleStartDemoTutorial();
+      showToast('Data simulasi dikembalikan ke awal.');
+      return;
+    }
     if (
       window.confirm(
         'Reset sistem ke kondisi awal pabrik (menghapus seluruh akun Admin, Guru, dan Siswa sehingga pendaftaran Admin Pertama dibuka kembali)?'
@@ -1581,9 +1646,9 @@ export default function App() {
   }, [secondsLeft]);
 
   // ==========================================================================
-  // TAMPILAN 1: HALAMAN LOGIN & PENDAFTARAN (DENGAN KUNCI ADMIN TUNGGAL)
+  // TAMPILAN 1: HALAMAN LOGIN, PENDAFTARAN & TOMBOL SIMULASI TUTORIAL
   // ==========================================================================
-  if (!currentUser) {
+  if (!activeUser) {
     const primaryAdminInfo = teachers.find((t) => t.role === 'admin' && t.status === 'approved');
 
     return (
@@ -1616,7 +1681,7 @@ export default function App() {
             ) : (
               <>
                 <KeyRound className="w-4 h-4 text-[#F3D8A8]" />
-                <span>Instalasi Baru • Menunggu Registrasi Admin Utama</span>
+                <span>Instalasi Baru • Belum Ada Admin Terdaftar</span>
               </>
             )}
           </div>
@@ -1624,7 +1689,7 @@ export default function App() {
 
         {/* Konten Utama 2 Kolom */}
         <div className="max-w-6xl w-full mx-auto my-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Kolom Kiri */}
+          {/* Kolom Kiri: Info & Tombol Coba Simulasi / Tutorial */}
           <div className="lg:col-span-6 text-[#FFFDF9] space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F7EFE2]/15 border border-[#E6CFA8]/35 text-[#F3D8A8] text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
@@ -1637,53 +1702,49 @@ export default function App() {
             </h2>
 
             <p className="text-[#EADBC8] text-sm sm:text-base leading-relaxed">
-              Pendaftar pertama kali otomatis menjadi <strong className="text-[#FFFDF9]">Admin Utama</strong> (pemegang kendali penuh). Setelah Admin terdaftar, tidak ada orang lain yang dapat mendaftar sebagai Admin kecuali ditambahkan langsung oleh Admin Utama.
+              Baru pertama kali membuka aplikasi ini? Silakan coba{' '}
+              <strong className="text-[#FFFDF9]">Mode Simulasi / Tutorial</strong> terlebih
+              dahulu tanpa mendaftar. Jika sudah cocok, Anda dapat mendaftarkan diri sebagai{' '}
+              <strong className="text-[#FFFDF9]">Admin Utama</strong>.
             </p>
 
-            {/* Status Kepemilikan Portal */}
-            <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 space-y-3">
-              {!hasAdmin ? (
-                <>
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#F3D8A8]">
-                    Portal Siap Diaktifkan (Belum Ada Admin)
-                  </div>
-                  <p className="text-xs text-[#EADBC8] leading-relaxed">
-                    Silakan isi formulir di sebelah kanan untuk mendaftarkan diri Anda sebagai{' '}
-                    <strong className="text-[#FFFDF9]">Admin Utama</strong> (pilih{' '}
-                    <em>Lembaga</em> jika memiliki tim guru, atau <em>Perorangan</em> jika mengajar sendiri).
-                  </p>
-                  <button
-                    type="button"
-                    onClick={handleLoadDemoData}
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-[#E6CFA8]/40 text-xs font-bold text-[#F3D8A8] transition-all cursor-pointer"
-                  >
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>Atau Muat Data Simulasi Lembaga (Demo)</span>
-                  </button>
-                </>
-              ) : (
-                <>
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#F3D8A8]">
-                      Status Keamanan Portal Aktif
-                    </span>
-                    <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold">
-                      Admin Terkunci
-                    </span>
-                  </div>
-                  <div className="text-xs text-[#EADBC8] space-y-1">
-                    <p>
-                      • <strong className="text-[#FFFDF9]">Admin Utama:</strong>{' '}
-                      {primaryAdminInfo?.name} ({primaryAdminInfo?.email})
-                    </p>
-                    <p>
-                      • <strong className="text-[#FFFDF9]">Pendaftaran Publik:</strong> Hanya
-                      dibuka untuk <em>Guru Baru</em> (menunggu ACC Admin Utama).
-                    </p>
-                  </div>
-                </>
-              )}
+            {/* Kartu Uji Coba / Simulasi Tutorial (Aman & Tidak Mengunci Admin) */}
+            <div className="bg-white/10 backdrop-blur-md border border-[#F3D8A8]/40 rounded-2xl p-5 space-y-3.5">
+              <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#F3D8A8]">
+                <Eye className="w-4 h-4" />
+                <span>Ingin Melihat-lihat & Mencoba Fitur Lebih Dulu?</span>
+              </div>
+              <p className="text-xs text-[#EADBC8] leading-relaxed">
+                Gunakan tombol di bawah untuk langsung masuk ke ruang tutorial dengan data contoh.
+                Mode ini <strong className="text-[#FFFDF9]">tidak mendaftarkan Admin</strong>{' '}
+                sehingga hak pendaftaran Admin Utama tetap aman milik Anda.
+              </p>
+              <button
+                type="button"
+                onClick={handleStartDemoTutorial}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#F7EFE2] hover:bg-[#EFE3D0] text-[#4A0E17] font-extrabold text-xs sm:text-sm shadow-lg transition-all cursor-pointer"
+              >
+                <Play className="w-4 h-4 fill-current" />
+                <span>Coba Simulasi / Tutorial Aplikasi (Gratis Tanpa Daftar)</span>
+              </button>
             </div>
+
+            {/* Status Kepemilikan Portal Saat Ini */}
+            {hasAdmin && (
+              <div className="bg-black/25 border border-white/15 rounded-2xl p-4 text-xs text-[#EADBC8] space-y-1">
+                <div className="font-bold text-[#F3D8A8]">
+                  Status Portal Resmi: Admin Utama Sudah Aktif
+                </div>
+                <p>
+                  • <strong className="text-[#FFFDF9]">Admin Utama:</strong>{' '}
+                  {primaryAdminInfo?.name}
+                </p>
+                <p>
+                  • Pendaftaran Admin baru dari halaman depan sudah dikunci. Calon guru baru dapat
+                  mendaftar lewat tab <em>Daftar Guru Baru</em> untuk disetujui Admin.
+                </p>
+              </div>
+            )}
           </div>
 
           {/* Kolom Kanan: Kartu Masuk & Daftar */}
@@ -1803,13 +1864,13 @@ export default function App() {
                 </form>
               ) : (
                 <form onSubmit={handleRegisterSubmit} className="px-6 pb-7 pt-2 space-y-3.5">
-                  {/* Keterangan Status Pendaftaran: Admin Pertama vs Guru Biasa */}
                   {!hasAdmin ? (
                     <div className="space-y-2.5">
                       <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold flex items-center gap-2">
                         <KeyRound className="w-4 h-4 text-amber-700 shrink-0" />
                         <span>
-                          Anda adalah pendaftar pertama dan otomatis menjadi <strong>Admin Utama</strong>.
+                          Pendaftar pertama otomatis menjadi <strong>Admin Utama</strong> (pemegang
+                          kendali penuh).
                         </span>
                       </div>
 
@@ -1881,7 +1942,9 @@ export default function App() {
                     <div className="p-3 rounded-xl bg-[#F3E9DA] border border-[#D8C3A5] text-[#4A0E17] text-xs flex items-start gap-2">
                       <Lock className="w-4 h-4 text-[#5E1420] shrink-0 mt-0.5" />
                       <span>
-                        <strong>Pendaftaran Admin Terkunci:</strong> Admin Utama sudah terdaftar. Formulir ini hanya untuk pendaftaran <strong>Guru Baru</strong> (menunggu persetujuan Admin).
+                        <strong>Pendaftaran Admin Terkunci:</strong> Admin Utama sudah terdaftar.
+                        Formulir ini hanya untuk pendaftaran <strong>Guru Baru</strong> (menunggu
+                        persetujuan Admin).
                       </span>
                     </div>
                   )}
@@ -2001,7 +2064,7 @@ export default function App() {
                 Buku Asli Al-Ishlah Juz 2 — {currentUnit.judul}
               </h2>
               <p className="text-[11px] text-[#EADBC8]">
-                Mu'allim: {currentUser.name} • Gulir PDF ke{' '}
+                Mu'allim: {activeUser.name} • Gulir PDF ke{' '}
                 <strong className="text-[#F3D8A8]">{currentUnit.halaman}</strong>
               </p>
             </div>
@@ -2030,7 +2093,7 @@ export default function App() {
   }
 
   // ==========================================================================
-  // TAMPILAN UTAMA PORTAL MENGAJAR (SETELAH LOGIN)
+  // TAMPILAN UTAMA PORTAL MENGAJAR (BAIK MODE SIMULASI MAUPUN AKUN RESMI)
   // ==========================================================================
   return (
     <div
@@ -2053,6 +2116,71 @@ export default function App() {
       )}
 
       {/* ==================================================================== */}
+      {/* BILAH KHUSUS MODE SIMULASI / TUTORIAL (MUNCUL SAAT UJI COBA)          */}
+      {/* ==================================================================== */}
+      {isDemoMode && (
+        <div className="no-print bg-amber-400 text-amber-950 px-4 sm:px-6 py-2.5 border-b border-amber-500">
+          <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-2.5 text-xs">
+            <div className="flex items-center gap-2 font-bold">
+              <Eye className="w-4 h-4 shrink-0" />
+              <span>
+                MODE SIMULASI / TUTORIAL — Data ini hanya contoh sementara & tidak mengunci
+                pendaftaran Admin.
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Sakelar Uji Peran Admin vs Guru */}
+              <div className="flex items-center bg-amber-950/15 p-0.5 rounded-lg border border-amber-950/20">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDemoRole('admin');
+                    showToast('Beralih ke Simulasi Tampilan ADMIN (Akses Penuh)');
+                  }}
+                  className={`px-2.5 py-1 rounded-md font-extrabold text-[11px] cursor-pointer transition-all ${
+                    demoRole === 'admin'
+                      ? 'bg-[#4A0E17] text-[#FFFDF9]'
+                      : 'text-amber-950 hover:bg-amber-950/10'
+                  }`}
+                >
+                  Simulasi: Admin
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDemoRole('guru');
+                    setShowAdminModal(false);
+                    showToast('Beralih ke Simulasi Tampilan GURU (Fokus Mengajar)');
+                  }}
+                  className={`px-2.5 py-1 rounded-md font-extrabold text-[11px] cursor-pointer transition-all ${
+                    demoRole === 'guru'
+                      ? 'bg-[#4A0E17] text-[#FFFDF9]'
+                      : 'text-amber-950 hover:bg-amber-950/10'
+                  }`}
+                >
+                  Simulasi: Guru
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleExitDemoToRegister}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#4A0E17] hover:bg-[#3A0A11] text-[#FFFDF9] font-extrabold text-[11px] shadow-xs cursor-pointer"
+              >
+                <UserPlus className="w-3.5 h-3.5" />
+                <span>
+                  {!hasAdmin
+                    ? 'Selesai Demo & Daftar Admin Utama'
+                    : 'Keluar Mode Simulasi'}
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================================================================== */}
       {/* MODAL PANEL ADMIN (HANYA DAPAT DIBUKA OLEH ADMIN)                    */}
       {/* ==================================================================== */}
       {showAdminModal && isAdmin && (
@@ -2063,7 +2191,7 @@ export default function App() {
                 <Settings className="w-5 h-5 text-[#F3D8A8]" />
                 <div>
                   <h2 className="font-extrabold text-base">
-                    Panel Kendali Penuh Admin
+                    Panel Kendali Penuh Admin {isDemoMode ? '(Simulasi)' : ''}
                   </h2>
                   <p className="text-[11px] text-[#EADBC8]">
                     Hanya Admin yang dapat menerima guru, menambah Admin baru, dan mengelola data lembaga.
@@ -2121,8 +2249,12 @@ export default function App() {
                     </label>
                     <input
                       type="text"
-                      value={institutionName}
-                      onChange={(e) => setInstitutionName(e.target.value)}
+                      value={activeInstName}
+                      onChange={(e) =>
+                        isDemoMode
+                          ? setDemoInstName(e.target.value)
+                          : setInstitutionName(e.target.value)
+                      }
                       className="w-full px-3.5 py-2 rounded-xl border border-[#D8C3A5] bg-white text-xs sm:text-sm font-semibold"
                     />
                   </div>
@@ -2132,8 +2264,12 @@ export default function App() {
                     </label>
                     <input
                       type="text"
-                      value={institutionSubtitle}
-                      onChange={(e) => setInstitutionSubtitle(e.target.value)}
+                      value={activeInstSub}
+                      onChange={(e) =>
+                        isDemoMode
+                          ? setDemoInstSub(e.target.value)
+                          : setInstitutionSubtitle(e.target.value)
+                      }
                       className="w-full px-3.5 py-2 rounded-xl border border-[#D8C3A5] bg-white text-xs sm:text-sm"
                     />
                   </div>
@@ -2190,11 +2326,10 @@ export default function App() {
                 <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#5E1420]">
                   <Users className="w-4 h-4" />
                   <span>
-                    2. Manajemen Guru & Admin ({teachers.filter((t) => t.status === 'approved').length} Aktif)
+                    2. Manajemen Guru & Admin ({activeTeachers.filter((t) => t.status === 'approved').length} Aktif)
                   </span>
                 </div>
 
-                {/* Form Tambah Akun oleh Admin (Bisa pilih peran Guru atau Admin) */}
                 <form
                   onSubmit={handleAdminAddAccount}
                   className="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-white p-3 rounded-xl border border-[#E5D5BE]"
@@ -2243,12 +2378,11 @@ export default function App() {
                   </button>
                 </form>
 
-                {/* Daftar Akun Aktif + Tombol Jadikan Admin / Hapus */}
                 <div className="divide-y divide-[#E5D5BE] bg-white rounded-xl border border-[#E5D5BE]">
-                  {teachers
+                  {activeTeachers
                     .filter((t) => t.status === 'approved')
                     .map((t) => {
-                      const isMe = t.id === currentUser.id;
+                      const isMe = t.id === activeUser.id;
                       return (
                         <div
                           key={t.id}
@@ -2272,7 +2406,7 @@ export default function App() {
                               </span>
                               {isMe && (
                                 <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px]">
-                                  Anda
+                                  Aktif
                                 </span>
                               )}
                             </div>
@@ -2348,7 +2482,7 @@ export default function App() {
                     className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold cursor-pointer ml-auto"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
-                    <span>Reset Sistem ke Awal</span>
+                    <span>{isDemoMode ? 'Reset Data Simulasi' : 'Reset Sistem ke Awal'}</span>
                   </button>
                 </div>
               </div>
@@ -2369,7 +2503,7 @@ export default function App() {
                 Portal Mengajar Metode Al-Ishlah
               </h1>
               <p className="text-[11px] sm:text-xs text-[#EADBC8]">
-                {institutionName} • Kurikulum Juz 2 (Kelas 3–6 SD • Hal. 1–48)
+                {activeInstName} • Kurikulum Juz 2 (Kelas 3–6 SD • Hal. 1–48)
               </p>
             </div>
           </div>
@@ -2394,7 +2528,6 @@ export default function App() {
               </select>
             </div>
 
-            {/* Tombol Panel Admin HANYA muncul untuk Admin */}
             {isAdmin && (
               <button
                 type="button"
@@ -2414,14 +2547,16 @@ export default function App() {
 
             <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
               <div className="w-7 h-7 rounded-full bg-[#F7EFE2]/20 border border-[#E6CFA8] text-[#F3D8A8] flex items-center justify-center text-xs font-bold">
-                {currentUser.name.charAt(0)}
+                {activeUser.name.charAt(0)}
               </div>
               <div className="text-left">
                 <div className="text-xs font-bold leading-none text-[#FFFDF9]">
-                  {currentUser.name}
+                  {activeUser.name}
                 </div>
                 <div className="text-[10px] text-[#F3D8A8] mt-0.5 font-semibold">
-                  {currentUser.isPrimaryAdmin
+                  {isDemoMode
+                    ? `Simulasi (${isAdmin ? 'Admin' : 'Guru'})`
+                    : activeUser.isPrimaryAdmin
                     ? 'Admin Utama (Akses Penuh)'
                     : isAdmin
                     ? 'Admin (Akses Penuh)'
@@ -2433,15 +2568,19 @@ export default function App() {
             <button
               type="button"
               onClick={() => {
-                setCurrentUser(null);
-                setIsTimerRunning(false);
-                setAuthTab('login');
+                if (isDemoMode) {
+                  handleExitDemoToRegister();
+                } else {
+                  setCurrentUser(null);
+                  setIsTimerRunning(false);
+                  setAuthTab('login');
+                }
               }}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-[#FFFDF9] text-xs font-bold transition-all cursor-pointer"
-              title="Keluar / Ganti Akun"
+              title={isDemoMode ? 'Keluar dari Mode Simulasi' : 'Keluar / Ganti Akun'}
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Keluar</span>
+              <span>{isDemoMode ? 'Tutup Demo' : 'Keluar'}</span>
             </button>
           </div>
         </div>
@@ -2614,7 +2753,7 @@ export default function App() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {filteredUnits.map((unit) => {
-                const prog = unitProgress[activeClass]?.[unit.id] || {
+                const prog = activeProgress[activeClass]?.[unit.id] || {
                   status: 'Belum Mulai',
                   updatedBy: '-',
                   updatedAt: '-'
@@ -2837,7 +2976,7 @@ export default function App() {
                   METODE AL-ISHLAH — JUZ 2 ({currentUnit.halaman.toUpperCase()})
                 </h2>
                 <p className="text-xs text-[#6B212C]">
-                  {institutionName} • {currentUnit.kelas} ({currentUnit.fase})
+                  {activeInstName} • {currentUnit.kelas} ({currentUnit.fase})
                 </p>
               </div>
 
@@ -2846,7 +2985,7 @@ export default function App() {
                   <div className="flex justify-between border-b border-[#E5D5BE] pb-1">
                     <span className="text-[#6B212C]">Nama Mu'allim:</span>
                     <span className="font-bold text-[#3D0B13]">
-                      {currentUser.name} ({currentUser.code})
+                      {activeUser.name} ({activeUser.code})
                     </span>
                   </div>
                   <div className="flex justify-between border-b border-[#E5D5BE] pb-1">
@@ -3001,7 +3140,7 @@ export default function App() {
                   <div>
                     <p className="text-[#6B212C]">Mengetahui,</p>
                     <p className="font-bold text-[#3D0B13]">
-                      Kepala {institutionName} / Koordinator
+                      Kepala {activeInstName} / Koordinator
                     </p>
                   </div>
                   <div>
@@ -3020,9 +3159,9 @@ export default function App() {
                     </p>
                   </div>
                   <div>
-                    <p className="font-bold underline text-[#3D0B13]">{currentUser.name}</p>
+                    <p className="font-bold underline text-[#3D0B13]">{activeUser.name}</p>
                     <p className="text-xs text-[#6B212C]">
-                      Kode Mu'allim: {currentUser.code}
+                      Kode Mu'allim: {activeUser.code}
                     </p>
                   </div>
                 </div>
@@ -3104,7 +3243,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Pengaturan Link Google Drive PDF — Hanya dapat diubah oleh Admin */}
             {isAdmin && (
               <div className="bg-[#FFFDF9] border border-[#E5D5BE] rounded-2xl p-4 sm:p-5 space-y-3">
                 <div>
@@ -3178,7 +3316,7 @@ export default function App() {
         )}
 
         {/* ================================================================ */}
-        {/* LANGKAH 4: BUKU KONTROL TALAQQI SISWA (HAK AKSES TERPISAH)       */}
+        {/* LANGKAH 4: BUKU KONTROL TALAQQI SISWA                            */}
         {/* ================================================================ */}
         {activeStep === 'kontrol' && (
           <div className="space-y-6">
@@ -3189,7 +3327,7 @@ export default function App() {
                     {activeClass}
                   </span>
                   <span className="text-xs text-[#6B212C]">
-                    Penyimak: <strong>{currentUser.name}</strong>
+                    Penyimak: <strong>{activeUser.name}</strong>
                   </span>
                 </div>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[#3D0B13]">
@@ -3201,7 +3339,6 @@ export default function App() {
                 </p>
               </div>
 
-              {/* Form Tambah Siswa HANYA tersedia untuk Admin */}
               {isAdmin ? (
                 <form onSubmit={handleAddStudent} className="flex items-center gap-2">
                   <input
@@ -3368,7 +3505,6 @@ export default function App() {
                                   )}
                                 </button>
 
-                                {/* Tombol Hapus Siswa HANYA tampil untuk Admin */}
                                 {isAdmin && (
                                   <button
                                     type="button"
