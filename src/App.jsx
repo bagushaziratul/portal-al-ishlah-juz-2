@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   BookOpen,
   FileText,
@@ -27,7 +27,18 @@ import {
   ShieldCheck,
   School,
   AlertCircle,
-  ExternalLink
+  ExternalLink,
+  Trash2,
+  Settings,
+  Download,
+  Upload,
+  Building2,
+  X,
+  RefreshCw,
+  UserCheck,
+  UserX,
+  Lock,
+  KeyRound
 } from 'lucide-react';
 
 // ============================================================================
@@ -833,9 +844,20 @@ const KURIKULUM_ISHLAH_JUZ_2 = [
 ];
 
 // ============================================================================
-// DATA AWAL AKUN GURU (MULTI-MU'ALLIM KELAS 3–6 SD)
+// DATA SIMULASI OPSIONAL (HANYA JIKA PENGGUNA MEMILIH MODE DEMO)
 // ============================================================================
-const INITIAL_TEACHERS = [
+const DEMO_TEACHERS = [
+  {
+    id: 'g-admin-utama',
+    name: 'Ust. Ahmad Fauzi, M.Pd',
+    code: 'ADM-001',
+    email: 'admin@ishlah.sch.id',
+    password: '123',
+    defaultClass: 'Kelas 3A',
+    role: 'admin',
+    isPrimaryAdmin: true,
+    status: 'approved'
+  },
   {
     id: 'g-1',
     name: 'Ust. Hasan Basri, S.Pd.I',
@@ -843,7 +865,9 @@ const INITIAL_TEACHERS = [
     email: 'hasan@ishlah.sch.id',
     password: '123',
     defaultClass: 'Kelas 3A',
-    role: 'Guru Utama'
+    role: 'guru',
+    isPrimaryAdmin: false,
+    status: 'approved'
   },
   {
     id: 'g-2',
@@ -851,32 +875,18 @@ const INITIAL_TEACHERS = [
     code: 'MLM-002',
     email: 'fatimah@ishlah.sch.id',
     password: '123',
-    defaultClass: 'Kelas 3A',
-    role: 'Guru Pengganti / Tim'
-  },
-  {
-    id: 'g-3',
-    name: 'Ust. Ahmad Fauzi, M.Pd',
-    code: 'MLM-003',
-    email: 'fauzi@ishlah.sch.id',
-    password: '123',
-    defaultClass: 'Kelas 5A',
-    role: 'Koordinator Al-Qur\'an'
+    defaultClass: 'Kelas 4A',
+    role: 'guru',
+    isPrimaryAdmin: false,
+    status: 'approved'
   }
 ];
 
-// ============================================================================
-// DATA AWAL SISWA PER KELAS (KELAS 3–6 SD)
-// ============================================================================
-const INITIAL_STUDENTS = [
+const DEMO_STUDENTS = [
   { id: 's-1', nama: 'Muhammad Al-Fatih', kelas: 'Kelas 3A', halaman: 4, status: 'Lancar / Naik', catatan: 'Sudah paham 4 pengecualian Idzhar Mutlaq', penyimak: 'Ust. Hasan Basri, S.Pd.I', tanggal: '01 Des 2026' },
   { id: 's-2', nama: 'Aisyah Humaira', kelas: 'Kelas 3A', halaman: 6, status: 'Lancar / Naik', catatan: 'Dengung Iqlab stabil 2 harokat', penyimak: 'Ust. Hasan Basri, S.Pd.I', tanggal: '01 Des 2026' },
-  { id: 's-3', nama: 'Zaidan Ar-Rasyid', kelas: 'Kelas 3A', halaman: 3, status: 'Mengulang', catatan: 'Perlu memperjelas Idzhar bertemu huruf غ dan خ', penyimak: 'Ustzh. Fatimah Az-Zahra, S.Ag', tanggal: '01 Des 2026' },
-  { id: 's-4', nama: 'Khadijah Nurul Ilmi', kelas: 'Kelas 4A', halaman: 15, status: 'Lancar / Naik', catatan: 'Mampu membedakan Mad Layyin & Mad Aridh', penyimak: 'Ustzh. Fatimah Az-Zahra, S.Ag', tanggal: '01 Des 2026' },
-  { id: 's-5', nama: 'Bilal Hamzah', kelas: 'Kelas 4A', halaman: 19, status: 'Mengulang', catatan: 'Perhatikan perubahan Ta Marbuthoh menjadi Ha sukun', penyimak: 'Ustzh. Fatimah Az-Zahra, S.Ag', tanggal: '30 Nov 2026' },
-  { id: 's-6', nama: 'Umar Abdurrahman', kelas: 'Kelas 5A', halaman: 27, status: 'Lancar / Naik', catatan: 'Pelafalan Imalah dan Saktah sudah sesuai talqin', penyimak: 'Ust. Ahmad Fauzi, M.Pd', tanggal: '01 Des 2026' },
-  { id: 's-7', nama: 'Maryam Az-Zahra', kelas: 'Kelas 5A', halaman: 36, status: 'Lancar / Naik', catatan: 'Panjang 6 harokat Mad Lazim Mutsaqqol Kilmi tepat', penyimak: 'Ust. Ahmad Fauzi, M.Pd', tanggal: '01 Des 2026' },
-  { id: 's-8', nama: 'Ibrahim Khalil', kelas: 'Kelas 6A', halaman: 45, status: 'Lancar / Naik', catatan: 'Tartil QS. Al-Mulk ayat 1–10 sangat baik', penyimak: 'Ust. Ahmad Fauzi, M.Pd', tanggal: '01 Des 2026' }
+  { id: 's-3', nama: 'Zaidan Ar-Rasyid', kelas: 'Kelas 3A', halaman: 3, status: 'Mengulang', catatan: 'Perlu memperjelas Idzhar bertemu huruf غ dan خ', penyimak: 'Ust. Hasan Basri, S.Pd.I', tanggal: '01 Des 2026' },
+  { id: 's-4', nama: 'Khadijah Nurul Ilmi', kelas: 'Kelas 4A', halaman: 15, status: 'Lancar / Naik', catatan: 'Mampu membedakan Mad Layyin & Mad Aridh', penyimak: 'Ustzh. Fatimah Az-Zahra, S.Ag', tanggal: '01 Des 2026' }
 ];
 
 const DAFTAR_KELAS = [
@@ -902,18 +912,30 @@ export default function App() {
     document.head.appendChild(link);
   }, []);
 
+  // State Utama Akun & Lembaga (Dimulai kosong agar pendaftar PERTAMA menjadi Admin Utama)
+  const [usageMode, setUsageMode] = useState(() => {
+    return localStorage.getItem('ishlah_juz2_mode_v5') || 'lembaga';
+  });
+
+  const [institutionName, setInstitutionName] = useState(() => {
+    return localStorage.getItem('ishlah_juz2_institution_v5') || 'Metode Al-Ishlah';
+  });
+  const [institutionSubtitle, setInstitutionSubtitle] = useState(() => {
+    return localStorage.getItem('ishlah_juz2_inst_sub_v5') || 'Jenjang SD Fase B & C';
+  });
+
   const [teachers, setTeachers] = useState(() => {
     try {
-      const saved = localStorage.getItem('ishlah_juz2_teachers_v2');
-      return saved ? JSON.parse(saved) : INITIAL_TEACHERS;
+      const saved = localStorage.getItem('ishlah_juz2_teachers_v5');
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return INITIAL_TEACHERS;
+      return [];
     }
   });
 
   const [currentUser, setCurrentUser] = useState(() => {
     try {
-      const saved = localStorage.getItem('ishlah_juz2_user_v2');
+      const saved = localStorage.getItem('ishlah_juz2_user_v5');
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
@@ -921,15 +943,25 @@ export default function App() {
   });
 
   const [activeClass, setActiveClass] = useState(() => {
-    return localStorage.getItem('ishlah_juz2_class_v2') || 'Kelas 3A';
+    return localStorage.getItem('ishlah_juz2_class_v5') || 'Kelas 3A';
   });
 
-  const [authTab, setAuthTab] = useState('login');
-  const [loginEmail, setLoginEmail] = useState('hasan@ishlah.sch.id');
-  const [loginPassword, setLoginPassword] = useState('123');
+  // Cek apakah sudah ada Admin terdaftar di sistem
+  const hasAdmin = useMemo(() => {
+    return teachers.some((t) => t.role === 'admin' && t.status === 'approved');
+  }, [teachers]);
+
+  // Tab Auth: Jika belum ada Admin, langsung arahkan ke tab pendaftaran Admin Pertama
+  const [authTab, setAuthTab] = useState(() => (hasAdmin ? 'login' : 'register'));
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
   const [loginClass, setLoginClass] = useState('Kelas 3A');
   const [authError, setAuthError] = useState('');
+  const [authSuccess, setAuthSuccess] = useState('');
 
+  // Form Pendaftaran
+  const [regModeChoice, setRegModeChoice] = useState('lembaga'); // 'lembaga' | 'perorangan' (Hanya dipakai saat belum ada Admin)
+  const [regInstName, setRegInstName] = useState('');
   const [regName, setRegName] = useState('');
   const [regCode, setRegCode] = useState('');
   const [regEmail, setRegEmail] = useState('');
@@ -941,50 +973,40 @@ export default function App() {
   const [kelasFilter, setKelasFilter] = useState('Semua');
 
   const [pdfUrl, setPdfUrl] = useState(() => {
-    return localStorage.getItem('ishlah_juz2_pdf_url_v2') || DEFAULT_PDF_JUZ_2_PREVIEW;
+    return localStorage.getItem('ishlah_juz2_pdf_url_v5') || DEFAULT_PDF_JUZ_2_PREVIEW;
   });
   const [pdfInput, setPdfInput] = useState(pdfUrl);
 
   const [unitProgress, setUnitProgress] = useState(() => {
     try {
-      const saved = localStorage.getItem('ishlah_juz2_progress_v2');
-      if (saved) return JSON.parse(saved);
+      const saved = localStorage.getItem('ishlah_juz2_progress_v5');
+      return saved ? JSON.parse(saved) : {};
     } catch {
-      // ignore
+      return {};
     }
-    return {
-      'Kelas 3A': {
-        1: { status: 'Tuntas', updatedBy: 'Ust. Hasan Basri, S.Pd.I', updatedAt: '15 Okt 2026' },
-        2: { status: 'Tuntas', updatedBy: 'Ust. Hasan Basri, S.Pd.I', updatedAt: '04 Nov 2026' },
-        3: { status: 'Sedang Berjalan', updatedBy: 'Ustzh. Fatimah Az-Zahra, S.Ag', updatedAt: '01 Des 2026' }
-      },
-      'Kelas 4A': {
-        13: { status: 'Tuntas', updatedBy: 'Ustzh. Fatimah Az-Zahra, S.Ag', updatedAt: '20 Okt 2026' },
-        14: { status: 'Tuntas', updatedBy: 'Ustzh. Fatimah Az-Zahra, S.Ag', updatedAt: '14 Nov 2026' },
-        15: { status: 'Sedang Berjalan', updatedBy: 'Ustzh. Fatimah Az-Zahra, S.Ag', updatedAt: '01 Des 2026' }
-      },
-      'Kelas 5A': {
-        27: { status: 'Tuntas', updatedBy: 'Ust. Ahmad Fauzi, M.Pd', updatedAt: '18 Okt 2026' },
-        28: { status: 'Sedang Berjalan', updatedBy: 'Ust. Ahmad Fauzi, M.Pd', updatedAt: '01 Des 2026' }
-      },
-      'Kelas 6A': {
-        40: { status: 'Tuntas', updatedBy: 'Ust. Ahmad Fauzi, M.Pd', updatedAt: '12 Okt 2026' },
-        41: { status: 'Sedang Berjalan', updatedBy: 'Ust. Ahmad Fauzi, M.Pd', updatedAt: '01 Des 2026' }
-      }
-    };
   });
 
   const [students, setStudents] = useState(() => {
     try {
-      const saved = localStorage.getItem('ishlah_juz2_students_v2');
-      return saved ? JSON.parse(saved) : INITIAL_STUDENTS;
+      const saved = localStorage.getItem('ishlah_juz2_students_v5');
+      return saved ? JSON.parse(saved) : [];
     } catch {
-      return INITIAL_STUDENTS;
+      return [];
     }
   });
   const [newStudentName, setNewStudentName] = useState('');
   const [searchStudent, setSearchStudent] = useState('');
   const [copiedId, setCopiedId] = useState(null);
+
+  // Modal Panel Admin (Khusus Admin)
+  const [showAdminModal, setShowAdminModal] = useState(false);
+  const [modalNewName, setModalNewName] = useState('');
+  const [modalNewCode, setModalNewCode] = useState('');
+  const [modalNewEmail, setModalNewEmail] = useState('');
+  const [modalNewPass, setModalNewPass] = useState('123');
+  const [modalNewClass, setModalNewClass] = useState('Kelas 3A');
+  const [modalNewRole, setModalNewRole] = useState('guru'); // 'guru' | 'admin'
+  const fileImportRef = useRef(null);
 
   const [secondsLeft, setSecondsLeft] = useState(70 * 60);
   const [isTimerRunning, setIsTimerRunning] = useState(false);
@@ -992,28 +1014,51 @@ export default function App() {
   const [projectorMode, setProjectorMode] = useState(false);
   const [toastMsg, setToastMsg] = useState('');
 
+  // Hak Akses Penuh Admin
+  const isAdmin = useMemo(() => {
+    if (!currentUser) return false;
+    return currentUser.role === 'admin';
+  }, [currentUser]);
+
+  // Daftar guru baru menunggu persetujuan Admin
+  const pendingTeachers = useMemo(() => {
+    return teachers.filter((t) => t.status === 'pending');
+  }, [teachers]);
+
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_teachers_v2', JSON.stringify(teachers));
+    localStorage.setItem('ishlah_juz2_mode_v5', usageMode);
+  }, [usageMode]);
+
+  useEffect(() => {
+    localStorage.setItem('ishlah_juz2_institution_v5', institutionName);
+  }, [institutionName]);
+
+  useEffect(() => {
+    localStorage.setItem('ishlah_juz2_inst_sub_v5', institutionSubtitle);
+  }, [institutionSubtitle]);
+
+  useEffect(() => {
+    localStorage.setItem('ishlah_juz2_teachers_v5', JSON.stringify(teachers));
   }, [teachers]);
 
   useEffect(() => {
     if (currentUser) {
-      localStorage.setItem('ishlah_juz2_user_v2', JSON.stringify(currentUser));
+      localStorage.setItem('ishlah_juz2_user_v5', JSON.stringify(currentUser));
     } else {
-      localStorage.removeItem('ishlah_juz2_user_v2');
+      localStorage.removeItem('ishlah_juz2_user_v5');
     }
   }, [currentUser]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_class_v2', activeClass);
+    localStorage.setItem('ishlah_juz2_class_v5', activeClass);
   }, [activeClass]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_progress_v2', JSON.stringify(unitProgress));
+    localStorage.setItem('ishlah_juz2_progress_v5', JSON.stringify(unitProgress));
   }, [unitProgress]);
 
   useEffect(() => {
-    localStorage.setItem('ishlah_juz2_students_v2', JSON.stringify(students));
+    localStorage.setItem('ishlah_juz2_students_v5', JSON.stringify(students));
   }, [students]);
 
   useEffect(() => {
@@ -1026,7 +1071,7 @@ export default function App() {
 
   const showToast = (msg) => {
     setToastMsg(msg);
-    setTimeout(() => setToastMsg(''), 3200);
+    setTimeout(() => setToastMsg(''), 3500);
   };
 
   const todayFormatted = useMemo(() => {
@@ -1077,65 +1122,234 @@ export default function App() {
     }
   };
 
+  // Muat Data Simulasi (Opsional untuk pengujian cepat)
+  const handleLoadDemoData = () => {
+    setUsageMode('lembaga');
+    setInstitutionName('SDIT Al-Ishlah Indonesia');
+    setInstitutionSubtitle('Jenjang SD Fase B & C');
+    setTeachers(DEMO_TEACHERS);
+    setStudents(DEMO_STUDENTS);
+    setUnitProgress({
+      'Kelas 3A': {
+        1: { status: 'Tuntas', updatedBy: 'Ust. Hasan Basri, S.Pd.I', updatedAt: '15 Okt 2026' },
+        2: { status: 'Sedang Berjalan', updatedBy: 'Ust. Hasan Basri, S.Pd.I', updatedAt: '01 Des 2026' }
+      }
+    });
+    setLoginEmail('admin@ishlah.sch.id');
+    setLoginPassword('123');
+    setAuthTab('login');
+    setAuthError('');
+    setAuthSuccess(
+      'Data simulasi berhasil dimuat! Admin Utama sudah terdaftar (admin@ishlah.sch.id / sandi: 123). Pendaftaran Admin baru kini otomatis terkunci.'
+    );
+  };
+
+  // Handler Login
   const handleLoginSubmit = (e) => {
     e.preventDefault();
     setAuthError('');
+    setAuthSuccess('');
     const found = teachers.find(
       (t) =>
         t.email.toLowerCase() === loginEmail.trim().toLowerCase() &&
         t.password === loginPassword
     );
     if (!found) {
+      setAuthError('Email atau kata sandi tidak cocok. Silakan periksa kembali.');
+      return;
+    }
+    if (found.status === 'pending') {
       setAuthError(
-        "Email atau kata sandi Mu'allim tidak cocok. Silakan periksa kembali atau gunakan tombol simulasi."
+        `Akun atas nama ${found.name} masih MENUNGGU PERSETUJUAN (ACC) Admin. Silakan hubungi Admin Utama.`
       );
       return;
     }
     setCurrentUser(found);
     setActiveClass(loginClass);
     syncDefaultUnitByClass(loginClass);
-    showToast(`Ahlan wa Sahlan, ${found.name} (${loginClass})`);
+    showToast(
+      `Ahlan wa Sahlan, ${found.name} (${
+        found.role === 'admin' ? 'Admin — Akses Penuh' : 'Guru — Mengajar'
+      })`
+    );
   };
 
-  const handleQuickLogin = (teacherId, targetClass) => {
-    const found = teachers.find((t) => t.id === teacherId);
-    if (found) {
-      setCurrentUser(found);
-      setActiveClass(targetClass);
-      syncDefaultUnitByClass(targetClass);
-      setAuthError('');
-      showToast(`Masuk sebagai ${found.name} — Mengampu ${targetClass}`);
-    }
-  };
-
+  // Handler Pendaftaran:
+  // - Jika BELUM ada Admin (!hasAdmin): Pendaftar pertama otomatis menjadi ADMIN UTAMA.
+  // - Jika SUDAH ada Admin (hasAdmin): Pendaftar hanya bisa menjadi GURU (status pending).
   const handleRegisterSubmit = (e) => {
     e.preventDefault();
     setAuthError('');
-    if (!regName.trim() || !regCode.trim() || !regEmail.trim() || !regPassword.trim()) {
-      setAuthError("Harap lengkapi seluruh data pendaftaran Mu'allim.");
+    setAuthSuccess('');
+
+    if (!regName.trim() || !regEmail.trim() || !regPassword.trim()) {
+      setAuthError('Harap lengkapi Nama Lengkap, Email, dan Kata Sandi.');
       return;
     }
+
     const exists = teachers.some(
       (t) => t.email.toLowerCase() === regEmail.trim().toLowerCase()
     );
     if (exists) {
-      setAuthError('Email sudah terdaftar. Silakan masuk melalui tab Masuk Akun Guru.');
+      setAuthError('Email tersebut sudah terdaftar. Silakan masuk melalui tab Masuk Akun.');
       return;
     }
-    const newTeacher = {
+
+    if (!hasAdmin) {
+      // PENDAFTAR PERTAMA -> OTOMATIS MENJADI ADMIN UTAMA
+      const finalInstName =
+        regInstName.trim() ||
+        (regModeChoice === 'perorangan'
+          ? `Majelis Al-Qur'an ${regName.trim()}`
+          : 'Lembaga Tahfidz Al-Ishlah');
+      const finalSub =
+        regModeChoice === 'perorangan'
+          ? 'Bimbingan Perorangan / Privat'
+          : 'Jenjang SD Fase B & C';
+
+      const primaryAdmin = {
+        id: `g-admin-${Date.now()}`,
+        name: regName.trim(),
+        code: regCode.trim().toUpperCase() || 'ADM-001',
+        email: regEmail.trim(),
+        password: regPassword,
+        defaultClass: regClass,
+        role: 'admin',
+        isPrimaryAdmin: true,
+        status: 'approved'
+      };
+
+      setUsageMode(regModeChoice);
+      setInstitutionName(finalInstName);
+      setInstitutionSubtitle(finalSub);
+      setTeachers([primaryAdmin]);
+      setCurrentUser(primaryAdmin);
+      setActiveClass(regClass);
+      syncDefaultUnitByClass(regClass);
+      showToast(
+        `Selamat! ${primaryAdmin.name} terdaftar sebagai Admin Utama. Pendaftaran Admin baru kini otomatis terkunci.`
+      );
+    } else {
+      // SUDAH ADA ADMIN -> HANYA BISA DAFTAR SEBAGAI GURU (MENUNGGU ACC ADMIN)
+      const newGuruPending = {
+        id: `g-${Date.now()}`,
+        name: regName.trim(),
+        code: regCode.trim().toUpperCase() || `MLM-00${teachers.length + 1}`,
+        email: regEmail.trim(),
+        password: regPassword,
+        defaultClass: regClass,
+        role: 'guru',
+        isPrimaryAdmin: false,
+        status: 'pending'
+      };
+
+      setTeachers((prev) => [...prev, newGuruPending]);
+      setRegName('');
+      setRegCode('');
+      setRegEmail('');
+      setRegPassword('');
+      setAuthTab('login');
+      setLoginEmail(newGuruPending.email);
+      setAuthSuccess(
+        `Pendaftaran Guru atas nama ${newGuruPending.name} berhasil dikirim! Akun Anda menunggu persetujuan (ACC) dari Admin Utama sebelum dapat digunakan masuk.`
+      );
+    }
+  };
+
+  // Aksi Khusus Admin: Tambah Guru/Admin, ACC Pendaftar, Angkat Jadi Admin, Hapus
+  const handleAdminAddAccount = (e) => {
+    e.preventDefault();
+    if (!isAdmin) return;
+    if (!modalNewName.trim() || !modalNewEmail.trim()) return;
+    const exists = teachers.some(
+      (t) => t.email.toLowerCase() === modalNewEmail.trim().toLowerCase()
+    );
+    if (exists) {
+      showToast('Email tersebut sudah terdaftar.');
+      return;
+    }
+    const createdAcc = {
       id: `g-${Date.now()}`,
-      name: regName.trim(),
-      code: regCode.trim().toUpperCase(),
-      email: regEmail.trim(),
-      password: regPassword,
-      defaultClass: regClass,
-      role: "Mu'allim Al-Ishlah"
+      name: modalNewName.trim(),
+      code:
+        modalNewCode.trim().toUpperCase() ||
+        (modalNewRole === 'admin'
+          ? `ADM-00${teachers.length + 1}`
+          : `MLM-00${teachers.length + 1}`),
+      email: modalNewEmail.trim(),
+      password: modalNewPass.trim() || '123',
+      defaultClass: modalNewClass,
+      role: modalNewRole,
+      isPrimaryAdmin: false,
+      status: 'approved'
     };
-    setTeachers((prev) => [...prev, newTeacher]);
-    setCurrentUser(newTeacher);
-    setActiveClass(regClass);
-    syncDefaultUnitByClass(regClass);
-    showToast(`Akun Mu'allim ${newTeacher.name} berhasil didaftarkan!`);
+    setTeachers((prev) => [...prev, createdAcc]);
+    setModalNewName('');
+    setModalNewCode('');
+    setModalNewEmail('');
+    setModalNewPass('123');
+    setModalNewRole('guru');
+    showToast(
+      `${createdAcc.name} ditambahkan sebagai ${
+        createdAcc.role === 'admin' ? 'Admin (Akses Penuh)' : 'Guru Terdaftar'
+      }.`
+    );
+  };
+
+  const handleApproveTeacher = (teacherId, teacherName) => {
+    if (!isAdmin) return;
+    setTeachers((prev) =>
+      prev.map((t) => (t.id === teacherId ? { ...t, status: 'approved' } : t))
+    );
+    showToast(`Pendaftaran ${teacherName} DISETUJUI (status: Guru).`);
+  };
+
+  const handleToggleRole = (targetTeacher) => {
+    if (!isAdmin) return;
+    if (targetTeacher.isPrimaryAdmin) {
+      showToast('Admin Utama pertama tidak dapat diturunkan hak aksesnya.');
+      return;
+    }
+    const nextRole = targetTeacher.role === 'admin' ? 'guru' : 'admin';
+    const confirmMsg =
+      nextRole === 'admin'
+        ? `Angkat "${targetTeacher.name}" menjadi ADMIN (mendapatkan akses penuh mengelola guru & siswa)?`
+        : `Turunkan "${targetTeacher.name}" menjadi GURU BIASA (hanya akses mengajar)?`;
+    if (window.confirm(confirmMsg)) {
+      setTeachers((prev) =>
+        prev.map((t) =>
+          t.id === targetTeacher.id ? { ...t, role: nextRole } : t
+        )
+      );
+      showToast(
+        `Peran ${targetTeacher.name} diubah menjadi ${
+          nextRole === 'admin' ? 'Admin' : 'Guru'
+        }.`
+      );
+    }
+  };
+
+  const handleRejectOrDeleteTeacher = (targetTeacher, isPending = false) => {
+    if (!isAdmin) return;
+    if (targetTeacher.isPrimaryAdmin) {
+      showToast('Admin Utama pertama tidak dapat dihapus.');
+      return;
+    }
+    if (currentUser && targetTeacher.id === currentUser.id) {
+      showToast('Tidak dapat menghapus akun yang sedang aktif login.');
+      return;
+    }
+    const msg = isPending
+      ? `Tolak permohonan pendaftaran "${targetTeacher.name}"?`
+      : `Hapus akun "${targetTeacher.name}" dari sistem?`;
+    if (window.confirm(msg)) {
+      setTeachers((prev) => prev.filter((t) => t.id !== targetTeacher.id));
+      showToast(
+        isPending
+          ? `Permohonan ${targetTeacher.name} ditolak.`
+          : `Akun ${targetTeacher.name} telah dihapus.`
+      );
+    }
   };
 
   const handleStatusChange = (unitId, newStatus) => {
@@ -1155,13 +1369,14 @@ export default function App() {
 
   const handleSavePdfUrl = (e) => {
     e.preventDefault();
+    if (!isAdmin) return;
     let cleanUrl = pdfInput.trim();
     if (cleanUrl.includes('/view')) {
       cleanUrl = cleanUrl.replace('/view', '/preview');
     }
     setPdfUrl(cleanUrl);
     setPdfInput(cleanUrl);
-    localStorage.setItem('ishlah_juz2_pdf_url_v2', cleanUrl);
+    localStorage.setItem('ishlah_juz2_pdf_url_v5', cleanUrl);
     showToast('Tautan Modul PDF Juz 2 Google Drive berhasil disimpan!');
   };
 
@@ -1200,8 +1415,10 @@ export default function App() {
       .filter((s) => s.nama.toLowerCase().includes(searchStudent.toLowerCase()));
   }, [students, activeClass, searchStudent]);
 
+  // Hanya Admin yang boleh menambah & menghapus siswa
   const handleAddStudent = (e) => {
     e.preventDefault();
+    if (!isAdmin) return;
     if (!newStudentName.trim()) return;
     const defaultHal = activeClass.startsWith('Kelas 3')
       ? 1
@@ -1225,6 +1442,15 @@ export default function App() {
     showToast(`Siswa "${newStudent.nama}" ditambahkan ke ${activeClass}`);
   };
 
+  const handleDeleteStudent = (studentId, studentName) => {
+    if (!isAdmin) return;
+    if (window.confirm(`Hapus siswa "${studentName}" dari daftar ${activeClass}?`)) {
+      setStudents((prev) => prev.filter((s) => s.id !== studentId));
+      showToast(`Siswa "${studentName}" telah dihapus.`);
+    }
+  };
+
+  // Guru & Admin sama-sama boleh menilai progres talaqqi siswa yang sudah terdaftar
   const handleUpdateStudent = (studentId, field, value) => {
     setStudents((prev) =>
       prev.map((s) => {
@@ -1240,7 +1466,7 @@ export default function App() {
   };
 
   const handleCopyWA = (student) => {
-    const textWA = `*LAPORAN TALAQQI AL-QUR'AN (METODE AL-ISHLAH — JUZ 2)*\nAssalamu'alaikum Wr. Wb. Ayah/Bunda dari ananda *${student.nama}* (${student.kelas}).\n\nBerikut catatan capaian belajar mengaji hari ini (${student.tanggal}):\n• *Capaian Buku:* Juz 2 Halaman ${student.halaman}\n• *Hasil Simakan:* ${student.status}\n• *Catatan Mu'allim:* ${student.catatan || 'Alhamdulillah lancar, pertahankan ketepatan tajwid dan kelantangan suara.'}\n• *Guru Penyimak:* ${student.penyimak}\n\nMohon pendampingan muroja'ah di rumah selama 10 menit agar bacaan semakin fasih. Jazakumullahu Khairan.`;
+    const textWA = `*LAPORAN TALAQQI AL-QUR'AN (${institutionName.toUpperCase()} — JUZ 2)*\nAssalamu'alaikum Wr. Wb. Ayah/Bunda dari ananda *${student.nama}* (${student.kelas}).\n\nBerikut catatan capaian belajar mengaji hari ini (${student.tanggal}):\n• *Capaian Buku:* Juz 2 Halaman ${student.halaman}\n• *Hasil Simakan:* ${student.status}\n• *Catatan Mu'allim:* ${student.catatan || 'Alhamdulillah lancar, pertahankan ketepatan tajwid dan kelantangan suara.'}\n• *Guru Penyimak:* ${student.penyimak}\n\nMohon pendampingan muroja'ah di rumah selama 10 menit agar bacaan semakin fasih. Jazakumullahu Khairan.`;
 
     try {
       navigator.clipboard.writeText(textWA);
@@ -1249,6 +1475,79 @@ export default function App() {
       setTimeout(() => setCopiedId(null), 2500);
     } catch {
       showToast('Gagal menyalin otomatis. Silakan ulangi.');
+    }
+  };
+
+  // Ekspor, Impor & Reset Pabrik (Khusus Admin)
+  const handleExportBackup = () => {
+    const payload = {
+      app: 'Portal Metode Al-Ishlah Juz 2',
+      exportedAt: new Date().toISOString(),
+      usageMode,
+      institutionName,
+      institutionSubtitle,
+      pdfUrl,
+      teachers,
+      students,
+      unitProgress
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: 'application/json'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `backup-ishlah-juz2-${institutionName.toLowerCase().replace(/\s+/g, '-')}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('File cadangan data (.json) berhasil diunduh!');
+  };
+
+  const handleImportBackup = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      try {
+        const data = JSON.parse(event.target.result);
+        if (data.usageMode) setUsageMode(data.usageMode);
+        if (data.institutionName) setInstitutionName(data.institutionName);
+        if (data.institutionSubtitle) setInstitutionSubtitle(data.institutionSubtitle);
+        if (data.pdfUrl) {
+          setPdfUrl(data.pdfUrl);
+          setPdfInput(data.pdfUrl);
+          localStorage.setItem('ishlah_juz2_pdf_url_v5', data.pdfUrl);
+        }
+        if (Array.isArray(data.teachers) && data.teachers.length > 0) {
+          setTeachers(data.teachers);
+        }
+        if (Array.isArray(data.students)) {
+          setStudents(data.students);
+        }
+        if (data.unitProgress && typeof data.unitProgress === 'object') {
+          setUnitProgress(data.unitProgress);
+        }
+        showToast('Data berhasil dipulihkan dari file JSON!');
+      } catch {
+        showToast('Format file JSON tidak valid.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleFactoryReset = () => {
+    if (
+      window.confirm(
+        'Reset sistem ke kondisi awal pabrik (menghapus seluruh akun Admin, Guru, dan Siswa sehingga pendaftaran Admin Pertama dibuka kembali)?'
+      )
+    ) {
+      setTeachers([]);
+      setStudents([]);
+      setUnitProgress({});
+      setCurrentUser(null);
+      setAuthTab('register');
+      setShowAdminModal(false);
     }
   };
 
@@ -1282,15 +1581,17 @@ export default function App() {
   }, [secondsLeft]);
 
   // ==========================================================================
-  // TAMPILAN 1: HALAMAN LOGIN & REGISTRASI (SELARAS JUZ 1 • MARUN-KREM-PUTIH)
+  // TAMPILAN 1: HALAMAN LOGIN & PENDAFTARAN (DENGAN KUNCI ADMIN TUNGGAL)
   // ==========================================================================
   if (!currentUser) {
+    const primaryAdminInfo = teachers.find((t) => t.role === 'admin' && t.status === 'approved');
+
     return (
       <div
         className="min-h-screen bg-gradient-to-br from-[#3A0A11] via-[#56111C] to-[#4A0E17] flex flex-col justify-between p-4 sm:p-6 lg:p-10"
         style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
       >
-        {/* Header Atas — Identik Susunan Juz 1 */}
+        {/* Header Atas */}
         <div className="max-w-6xl w-full mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-white/90">
           <div className="flex items-center gap-3">
             <div className="w-11 h-11 rounded-2xl bg-[#F7EFE2] text-[#4A0E17] flex items-center justify-center shadow-lg font-extrabold text-xl border border-[#D4AF7A]/50">
@@ -1298,7 +1599,7 @@ export default function App() {
             </div>
             <div>
               <span className="text-xs uppercase tracking-widest text-[#E6CFA8] font-bold block">
-                LPQQ Indonesia • Jenjang SD Fase B & C
+                {institutionName} • {institutionSubtitle}
               </span>
               <h1 className="text-lg sm:text-xl font-extrabold text-[#FFFDF9] tracking-tight">
                 Portal Mengajar Metode Al-Ishlah
@@ -1307,14 +1608,23 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-2 text-xs bg-white/10 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/15 text-[#F7EFE2]">
-            <ShieldCheck className="w-4 h-4 text-[#E6CFA8]" />
-            <span>Sistem Multi-Mu'allim • Silabus – RPP – Modul</span>
+            {hasAdmin ? (
+              <>
+                <Lock className="w-4 h-4 text-[#F3D8A8]" />
+                <span>Admin Utama Terdaftar • Pendaftaran Admin Terkunci</span>
+              </>
+            ) : (
+              <>
+                <KeyRound className="w-4 h-4 text-[#F3D8A8]" />
+                <span>Instalasi Baru • Menunggu Registrasi Admin Utama</span>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Konten Utama 2 Kolom — Identik Susunan Juz 1 */}
+        {/* Konten Utama 2 Kolom */}
         <div className="max-w-6xl w-full mx-auto my-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          {/* Kolom Kiri (6 Kolom) */}
+          {/* Kolom Kiri */}
           <div className="lg:col-span-6 text-[#FFFDF9] space-y-6">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#F7EFE2]/15 border border-[#E6CFA8]/35 text-[#F3D8A8] text-xs font-semibold">
               <Sparkles className="w-3.5 h-3.5" />
@@ -1322,62 +1632,61 @@ export default function App() {
             </div>
 
             <h2 className="text-3xl sm:text-4xl font-extrabold leading-tight">
-              Kendali Mengajar Terpadu untuk Setiap{' '}
-              <span className="text-[#F3D8A8]">Mu'allim Al-Qur'an</span>
+              Kendali Mengajar Terpadu untuk{' '}
+              <span className="text-[#F3D8A8]">Lembaga & Perorangan</span>
             </h2>
 
             <p className="text-[#EADBC8] text-sm sm:text-base leading-relaxed">
-              Dirancang agar guru utama maupun guru pengganti dapat langsung melanjutkan pembelajaran di kelas mana pun dengan alur terstruktur:{' '}
-              <strong className="text-[#FFFDF9]">
-                Silabus → RPP → Modul PDF Asli → Kontrol Talaqqi Siswa
-              </strong>
-              .
+              Pendaftar pertama kali otomatis menjadi <strong className="text-[#FFFDF9]">Admin Utama</strong> (pemegang kendali penuh). Setelah Admin terdaftar, tidak ada orang lain yang dapat mendaftar sebagai Admin kecuali ditambahkan langsung oleh Admin Utama.
             </p>
 
-            {/* Kotak Simulasi Perpindahan Guru — Identik Juz 1 */}
+            {/* Status Kepemilikan Portal */}
             <div className="bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#F3D8A8]">
-                  Uji Cepat Perpindahan Antar Guru (Simulasi Kelas 3A)
-                </span>
-                <span className="text-[11px] text-[#EADBC8]">1-Klik Masuk</span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => handleQuickLogin('g-1', 'Kelas 3A')}
-                  className="text-left p-3.5 rounded-xl bg-[#4A0E17]/90 hover:bg-[#3A0A11] border border-[#E6CFA8]/35 transition-all group cursor-pointer"
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#F7EFE2] text-[#4A0E17]">
-                      Guru Utama
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-[#F3D8A8] group-hover:translate-x-1 transition-transform" />
+              {!hasAdmin ? (
+                <>
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#F3D8A8]">
+                    Portal Siap Diaktifkan (Belum Ada Admin)
                   </div>
-                  <div className="font-bold text-sm text-[#FFFDF9]">Ust. Hasan Basri</div>
-                  <div className="text-xs text-[#EADBC8] mt-0.5">Pengampu Kelas 3A</div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleQuickLogin('g-2', 'Kelas 3A')}
-                  className="text-left p-3.5 rounded-xl bg-[#6B1523]/90 hover:bg-[#56111C] border border-[#E6CFA8]/35 transition-all group cursor-pointer"
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-[#E6CFA8] text-[#3A0A11]">
-                      Guru Pengganti
+                  <p className="text-xs text-[#EADBC8] leading-relaxed">
+                    Silakan isi formulir di sebelah kanan untuk mendaftarkan diri Anda sebagai{' '}
+                    <strong className="text-[#FFFDF9]">Admin Utama</strong> (pilih{' '}
+                    <em>Lembaga</em> jika memiliki tim guru, atau <em>Perorangan</em> jika mengajar sendiri).
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleLoadDemoData}
+                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-[#E6CFA8]/40 text-xs font-bold text-[#F3D8A8] transition-all cursor-pointer"
+                  >
+                    <ShieldCheck className="w-4 h-4" />
+                    <span>Atau Muat Data Simulasi Lembaga (Demo)</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#F3D8A8]">
+                      Status Keamanan Portal Aktif
                     </span>
-                    <ChevronRight className="w-4 h-4 text-[#F3D8A8] group-hover:translate-x-1 transition-transform" />
+                    <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold">
+                      Admin Terkunci
+                    </span>
                   </div>
-                  <div className="font-bold text-sm text-[#FFFDF9]">Ustzh. Fatimah</div>
-                  <div className="text-xs text-[#EADBC8] mt-0.5">Tim Pengajar Kelas 3A</div>
-                </button>
-              </div>
+                  <div className="text-xs text-[#EADBC8] space-y-1">
+                    <p>
+                      • <strong className="text-[#FFFDF9]">Admin Utama:</strong>{' '}
+                      {primaryAdminInfo?.name} ({primaryAdminInfo?.email})
+                    </p>
+                    <p>
+                      • <strong className="text-[#FFFDF9]">Pendaftaran Publik:</strong> Hanya
+                      dibuka untuk <em>Guru Baru</em> (menunggu ACC Admin Utama).
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
-          {/* Kolom Kanan (6 Kolom — Kartu Putih Bersih) */}
+          {/* Kolom Kanan: Kartu Masuk & Daftar */}
           <div className="lg:col-span-6">
             <div className="bg-[#FFFDF9] rounded-3xl shadow-2xl overflow-hidden border border-[#E5D5BE]">
               <div className="grid grid-cols-2 bg-[#F3E9DA] p-1.5 m-4 rounded-2xl">
@@ -1394,7 +1703,7 @@ export default function App() {
                   }`}
                 >
                   <LogIn className="w-4 h-4" />
-                  <span>Masuk Akun Guru</span>
+                  <span>Masuk Akun</span>
                 </button>
 
                 <button
@@ -1402,6 +1711,7 @@ export default function App() {
                   onClick={() => {
                     setAuthTab('register');
                     setAuthError('');
+                    setAuthSuccess('');
                   }}
                   className={`flex items-center justify-center gap-2 py-2.5 text-sm font-bold rounded-xl transition-all cursor-pointer ${
                     authTab === 'register'
@@ -1410,7 +1720,7 @@ export default function App() {
                   }`}
                 >
                   <UserPlus className="w-4 h-4" />
-                  <span>Daftar Guru Baru</span>
+                  <span>{!hasAdmin ? 'Daftar Admin Utama' : 'Daftar Guru Baru'}</span>
                 </button>
               </div>
 
@@ -1421,19 +1731,26 @@ export default function App() {
                 </div>
               )}
 
+              {authSuccess && (
+                <div className="mx-6 mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{authSuccess}</span>
+                </div>
+              )}
+
               {authTab === 'login' ? (
                 <form onSubmit={handleLoginSubmit} className="px-6 pb-7 pt-2 space-y-4">
                   <div>
                     <label className="block text-xs font-bold text-[#3D0B13] mb-1.5">
-                      Email Mu'allim
+                      Email Admin / Guru
                     </label>
                     <input
                       type="email"
                       required
                       value={loginEmail}
                       onChange={(e) => setLoginEmail(e.target.value)}
-                      placeholder="contoh: hasan@ishlah.sch.id"
-                      className="w-full px-4 py-2.5 rounded-xl border border-[#D8C3A5] bg-white text-sm text-[#3D0B13] focus:outline-none focus:ring-2 focus:ring-[#5E1420] focus:border-transparent"
+                      placeholder="Masukkan email terdaftar"
+                      className="w-full px-4 py-2.5 rounded-xl border border-[#D8C3A5] bg-white text-sm text-[#3D0B13] focus:outline-none focus:ring-2 focus:ring-[#5E1420]"
                     />
                   </div>
 
@@ -1447,11 +1764,8 @@ export default function App() {
                       value={loginPassword}
                       onChange={(e) => setLoginPassword(e.target.value)}
                       placeholder="Masukkan kata sandi"
-                      className="w-full px-4 py-2.5 rounded-xl border border-[#D8C3A5] bg-white text-sm text-[#3D0B13] focus:outline-none focus:ring-2 focus:ring-[#5E1420] focus:border-transparent"
+                      className="w-full px-4 py-2.5 rounded-xl border border-[#D8C3A5] bg-white text-sm text-[#3D0B13] focus:outline-none focus:ring-2 focus:ring-[#5E1420]"
                     />
-                    <span className="text-[11px] text-[#6B212C]/75 mt-1 block">
-                      Sandi default akun simulasi: <strong>123</strong>
-                    </span>
                   </div>
 
                   <div>
@@ -1489,10 +1803,93 @@ export default function App() {
                 </form>
               ) : (
                 <form onSubmit={handleRegisterSubmit} className="px-6 pb-7 pt-2 space-y-3.5">
+                  {/* Keterangan Status Pendaftaran: Admin Pertama vs Guru Biasa */}
+                  {!hasAdmin ? (
+                    <div className="space-y-2.5">
+                      <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold flex items-center gap-2">
+                        <KeyRound className="w-4 h-4 text-amber-700 shrink-0" />
+                        <span>
+                          Anda adalah pendaftar pertama dan otomatis menjadi <strong>Admin Utama</strong>.
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setRegModeChoice('lembaga')}
+                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                            regModeChoice === 'lembaga'
+                              ? 'bg-[#5E1420] text-[#FFFDF9] border-[#5E1420]'
+                              : 'bg-[#FBF7F0] text-[#3D0B13] border-[#D8C3A5]'
+                          }`}
+                        >
+                          <div className="font-bold text-xs">Admin Lembaga</div>
+                          <div
+                            className={`text-[10px] mt-0.5 ${
+                              regModeChoice === 'lembaga'
+                                ? 'text-[#EADBC8]'
+                                : 'text-[#6B212C]'
+                            }`}
+                          >
+                            Sekolah / TPQ dengan beberapa guru
+                          </div>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setRegModeChoice('perorangan')}
+                          className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                            regModeChoice === 'perorangan'
+                              ? 'bg-[#5E1420] text-[#FFFDF9] border-[#5E1420]'
+                              : 'bg-[#FBF7F0] text-[#3D0B13] border-[#D8C3A5]'
+                          }`}
+                        >
+                          <div className="font-bold text-xs">Perorangan / Privat</div>
+                          <div
+                            className={`text-[10px] mt-0.5 ${
+                              regModeChoice === 'perorangan'
+                                ? 'text-[#EADBC8]'
+                                : 'text-[#6B212C]'
+                            }`}
+                          >
+                            Guru ngaji privat (Admin + Ustadz)
+                          </div>
+                        </button>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-[#3D0B13] mb-1">
+                          {regModeChoice === 'lembaga'
+                            ? 'Nama Sekolah / Lembaga / TPQ'
+                            : 'Nama Majelis / Bimbingan Privat'}
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={regInstName}
+                          onChange={(e) => setRegInstName(e.target.value)}
+                          placeholder={
+                            regModeChoice === 'lembaga'
+                              ? 'Contoh: SDIT Al-Hikmah'
+                              : 'Contoh: Majelis Ngaji Ust. Abdullah'
+                          }
+                          className="w-full px-3.5 py-2 rounded-xl border border-[#D8C3A5] bg-white text-sm text-[#3D0B13] focus:outline-none focus:ring-2 focus:ring-[#5E1420]"
+                        />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-3 rounded-xl bg-[#F3E9DA] border border-[#D8C3A5] text-[#4A0E17] text-xs flex items-start gap-2">
+                      <Lock className="w-4 h-4 text-[#5E1420] shrink-0 mt-0.5" />
+                      <span>
+                        <strong>Pendaftaran Admin Terkunci:</strong> Admin Utama sudah terdaftar. Formulir ini hanya untuk pendaftaran <strong>Guru Baru</strong> (menunggu persetujuan Admin).
+                      </span>
+                    </div>
+                  )}
+
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-2">
                       <label className="block text-xs font-bold text-[#3D0B13] mb-1">
-                        Nama Lengkap & Gelar Mu'allim
+                        Nama Lengkap & Gelar
                       </label>
                       <input
                         type="text"
@@ -1505,14 +1902,13 @@ export default function App() {
                     </div>
                     <div>
                       <label className="block text-xs font-bold text-[#3D0B13] mb-1">
-                        Kode Guru
+                        Kode Pengajar
                       </label>
                       <input
                         type="text"
-                        required
                         value={regCode}
                         onChange={(e) => setRegCode(e.target.value)}
-                        placeholder="MLM-004"
+                        placeholder={!hasAdmin ? 'ADM-001' : 'MLM-002'}
                         className="w-full px-3.5 py-2 rounded-xl border border-[#D8C3A5] bg-white text-sm uppercase text-[#3D0B13] focus:outline-none focus:ring-2 focus:ring-[#5E1420]"
                       />
                     </div>
@@ -1521,14 +1917,14 @@ export default function App() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-[#3D0B13] mb-1">
-                        Email Guru
+                        Email
                       </label>
                       <input
                         type="email"
                         required
                         value={regEmail}
                         onChange={(e) => setRegEmail(e.target.value)}
-                        placeholder="nama@sekolah.sch.id"
+                        placeholder="nama@email.com"
                         className="w-full px-3.5 py-2 rounded-xl border border-[#D8C3A5] bg-white text-sm text-[#3D0B13] focus:outline-none focus:ring-2 focus:ring-[#5E1420]"
                       />
                     </div>
@@ -1568,7 +1964,9 @@ export default function App() {
                     type="submit"
                     className="w-full py-3 rounded-xl bg-gradient-to-r from-[#5E1420] to-[#4A0E17] hover:from-[#4A0E17] hover:to-[#3A0A11] text-[#FFFDF9] font-extrabold text-sm shadow-lg transition-all cursor-pointer mt-2"
                   >
-                    Daftarkan Mu'allim & Mulai Mengajar
+                    {!hasAdmin
+                      ? 'Daftarkan Admin Utama & Mulai Mengajar'
+                      : 'Kirim Pendaftaran Guru ke Admin'}
                   </button>
                 </form>
               )}
@@ -1576,7 +1974,7 @@ export default function App() {
           </div>
         </div>
 
-        {/* Footer Bawah — Identik Susunan Juz 1 */}
+        {/* Footer Bawah */}
         <div className="max-w-6xl w-full mx-auto text-center text-xs text-[#EADBC8]/80">
           Metode Al-Ishlah Juz 2 • Pendalaman Tajwid, Waqof, Ghorib & Tartil Al-Qur'an SD Fase B & C (Kelas 3–6)
         </div>
@@ -1585,7 +1983,7 @@ export default function App() {
   }
 
   // ==========================================================================
-  // MODE PROYEKTOR KELAS LAYAR PENUH (PDF ASLI AL-ISHLAH JUZ 2)
+  // MODE PROYEKTOR KELAS LAYAR PENUH
   // ==========================================================================
   if (projectorMode) {
     return (
@@ -1632,7 +2030,7 @@ export default function App() {
   }
 
   // ==========================================================================
-  // TAMPILAN UTAMA PORTAL MENGAJAR (SETELAH LOGIN • MARUN-KREM-PUTIH)
+  // TAMPILAN UTAMA PORTAL MENGAJAR (SETELAH LOGIN)
   // ==========================================================================
   return (
     <div
@@ -1654,7 +2052,312 @@ export default function App() {
         </div>
       )}
 
-      {/* Header Portal Utama — Selaras Juz 1 */}
+      {/* ==================================================================== */}
+      {/* MODAL PANEL ADMIN (HANYA DAPAT DIBUKA OLEH ADMIN)                    */}
+      {/* ==================================================================== */}
+      {showAdminModal && isAdmin && (
+        <div className="no-print fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-[#FFFDF9] text-[#3D0B13] w-full max-w-3xl rounded-3xl shadow-2xl border border-[#E5D5BE] overflow-hidden my-8">
+            <div className="bg-[#4A0E17] text-[#FFFDF9] px-6 py-4 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Settings className="w-5 h-5 text-[#F3D8A8]" />
+                <div>
+                  <h2 className="font-extrabold text-base">
+                    Panel Kendali Penuh Admin
+                  </h2>
+                  <p className="text-[11px] text-[#EADBC8]">
+                    Hanya Admin yang dapat menerima guru, menambah Admin baru, dan mengelola data lembaga.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAdminModal(false)}
+                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-[#FFFDF9] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-6 space-y-6 max-h-[80vh] overflow-y-auto">
+              {/* 1. Identitas Lembaga / Perorangan */}
+              <div className="bg-[#FBF7F0] border border-[#E5D5BE] rounded-2xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#5E1420]">
+                    <Building2 className="w-4 h-4" />
+                    <span>1. Identitas Lembaga / Majelis Privat</span>
+                  </div>
+
+                  <div className="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-[#D8C3A5] text-[11px]">
+                    <button
+                      type="button"
+                      onClick={() => setUsageMode('lembaga')}
+                      className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer ${
+                        usageMode === 'lembaga'
+                          ? 'bg-[#5E1420] text-[#FFFDF9]'
+                          : 'text-[#4A0E17]'
+                      }`}
+                    >
+                      Lembaga
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setUsageMode('perorangan')}
+                      className={`px-2.5 py-1 rounded-lg font-bold cursor-pointer ${
+                        usageMode === 'perorangan'
+                          ? 'bg-[#5E1420] text-[#FFFDF9]'
+                          : 'text-[#4A0E17]'
+                      }`}
+                    >
+                      Perorangan
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-[#3D0B13] mb-1">
+                      Nama Sekolah / TPQ / Majelis Privat
+                    </label>
+                    <input
+                      type="text"
+                      value={institutionName}
+                      onChange={(e) => setInstitutionName(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#D8C3A5] bg-white text-xs sm:text-sm font-semibold"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-[#3D0B13] mb-1">
+                      Keterangan Jenjang / Wilayah
+                    </label>
+                    <input
+                      type="text"
+                      value={institutionSubtitle}
+                      onChange={(e) => setInstitutionSubtitle(e.target.value)}
+                      className="w-full px-3.5 py-2 rounded-xl border border-[#D8C3A5] bg-white text-xs sm:text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Permohonan Guru Baru (Menunggu Persetujuan Admin) */}
+              {pendingTeachers.length > 0 && (
+                <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-3">
+                  <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-900">
+                    <AlertCircle className="w-4 h-4" />
+                    <span>
+                      Permohonan Guru Baru Menunggu Persetujuan ({pendingTeachers.length})
+                    </span>
+                  </div>
+                  <div className="divide-y divide-amber-200 bg-white rounded-xl border border-amber-200">
+                    {pendingTeachers.map((pt) => (
+                      <div
+                        key={pt.id}
+                        className="p-3 flex flex-wrap items-center justify-between gap-2 text-xs"
+                      >
+                        <div>
+                          <div className="font-bold text-[#3D0B13]">{pt.name}</div>
+                          <div className="text-[11px] text-[#6B212C]">
+                            {pt.email} • Kode: {pt.code} • Kelas: {pt.defaultClass}
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleApproveTeacher(pt.id, pt.name)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer"
+                          >
+                            <UserCheck className="w-3.5 h-3.5" />
+                            <span>Terima (ACC)</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRejectOrDeleteTeacher(pt, true)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-xs cursor-pointer"
+                          >
+                            <UserX className="w-3.5 h-3.5" />
+                            <span>Tolak</span>
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* 3. Tambah Guru / Admin Baru & Kelola Peran */}
+              <div className="bg-[#FBF7F0] border border-[#E5D5BE] rounded-2xl p-4 space-y-4">
+                <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#5E1420]">
+                  <Users className="w-4 h-4" />
+                  <span>
+                    2. Manajemen Guru & Admin ({teachers.filter((t) => t.status === 'approved').length} Aktif)
+                  </span>
+                </div>
+
+                {/* Form Tambah Akun oleh Admin (Bisa pilih peran Guru atau Admin) */}
+                <form
+                  onSubmit={handleAdminAddAccount}
+                  className="grid grid-cols-1 sm:grid-cols-12 gap-2 bg-white p-3 rounded-xl border border-[#E5D5BE]"
+                >
+                  <input
+                    type="text"
+                    required
+                    value={modalNewName}
+                    onChange={(e) => setModalNewName(e.target.value)}
+                    placeholder="Nama Lengkap (Ust. ...)"
+                    className="sm:col-span-3 px-3 py-1.5 rounded-lg border border-[#D8C3A5] text-xs"
+                  />
+                  <input
+                    type="email"
+                    required
+                    value={modalNewEmail}
+                    onChange={(e) => setModalNewEmail(e.target.value)}
+                    placeholder="Email login"
+                    className="sm:col-span-3 px-3 py-1.5 rounded-lg border border-[#D8C3A5] text-xs"
+                  />
+                  <select
+                    value={modalNewRole}
+                    onChange={(e) => setModalNewRole(e.target.value)}
+                    className="sm:col-span-3 px-2 py-1.5 rounded-lg border border-[#D8C3A5] text-xs font-bold text-[#4A0E17] bg-[#FBF7F0]"
+                  >
+                    <option value="guru">Peran: Guru (Mengajar)</option>
+                    <option value="admin">Peran: Admin (Akses Penuh)</option>
+                  </select>
+                  <select
+                    value={modalNewClass}
+                    onChange={(e) => setModalNewClass(e.target.value)}
+                    className="sm:col-span-2 px-2 py-1.5 rounded-lg border border-[#D8C3A5] text-xs font-semibold"
+                  >
+                    {DAFTAR_KELAS.map((k) => (
+                      <option key={k} value={k}>
+                        {k}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="submit"
+                    className="sm:col-span-1 py-1.5 px-2 rounded-lg bg-[#5E1420] hover:bg-[#4A0E17] text-[#FFFDF9] text-xs font-bold flex items-center justify-center cursor-pointer"
+                    title="Tambahkan Akun"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </form>
+
+                {/* Daftar Akun Aktif + Tombol Jadikan Admin / Hapus */}
+                <div className="divide-y divide-[#E5D5BE] bg-white rounded-xl border border-[#E5D5BE]">
+                  {teachers
+                    .filter((t) => t.status === 'approved')
+                    .map((t) => {
+                      const isMe = t.id === currentUser.id;
+                      return (
+                        <div
+                          key={t.id}
+                          className="px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs"
+                        >
+                          <div>
+                            <div className="font-bold text-[#3D0B13] flex flex-wrap items-center gap-1.5">
+                              <span>{t.name}</span>
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                                  t.role === 'admin'
+                                    ? 'bg-[#4A0E17] text-[#F3D8A8]'
+                                    : 'bg-[#F3E9DA] text-[#4A0E17]'
+                                }`}
+                              >
+                                {t.isPrimaryAdmin
+                                  ? 'Admin Utama'
+                                  : t.role === 'admin'
+                                  ? 'Admin Tambahan'
+                                  : 'Guru (Mengajar)'}
+                              </span>
+                              {isMe && (
+                                <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px]">
+                                  Anda
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[11px] text-[#6B212C]">
+                              {t.email} • Sandi: <strong>{t.password}</strong> • Kelas:{' '}
+                              {t.defaultClass}
+                            </div>
+                          </div>
+
+                          {!t.isPrimaryAdmin && !isMe && (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleToggleRole(t)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#F3E9DA] hover:bg-[#E8D8C2] text-[#4A0E17] border border-[#D8C3A5] font-bold text-[11px] cursor-pointer"
+                              >
+                                <ShieldCheck className="w-3.5 h-3.5" />
+                                <span>
+                                  {t.role === 'admin' ? 'Turunkan ke Guru' : 'Jadikan Admin'}
+                                </span>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => handleRejectOrDeleteTeacher(t, false)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 font-bold text-[11px] cursor-pointer"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                                <span>Hapus</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+
+              {/* 4. Duplikasi / Cadangan Data & Reset Pabrik */}
+              <div className="bg-[#FBF7F0] border border-[#E5D5BE] rounded-2xl p-4 space-y-3">
+                <div className="text-xs font-extrabold uppercase tracking-wider text-[#5E1420]">
+                  3. Duplikasi Data & Reset Sistem
+                </div>
+                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleExportBackup}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#5E1420] hover:bg-[#4A0E17] text-[#FFFDF9] text-xs font-bold cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Ekspor Data (.json)</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => fileImportRef.current?.click()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-[#F3E9DA] text-[#4A0E17] border border-[#D8C3A5] text-xs font-bold cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Impor Data (.json)</span>
+                  </button>
+                  <input
+                    ref={fileImportRef}
+                    type="file"
+                    accept=".json"
+                    onChange={handleImportBackup}
+                    className="hidden"
+                  />
+
+                  <button
+                    type="button"
+                    onClick={handleFactoryReset}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-bold cursor-pointer ml-auto"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Reset Sistem ke Awal</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Header Portal Utama */}
       <header className="no-print bg-gradient-to-r from-[#3A0A11] via-[#56111C] to-[#4A0E17] text-[#FFFDF9] shadow-lg sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -1666,12 +2369,12 @@ export default function App() {
                 Portal Mengajar Metode Al-Ishlah
               </h1>
               <p className="text-[11px] sm:text-xs text-[#EADBC8]">
-                Kurikulum Al-Qur'an SD Fase B & C (Juz 2 • Kelas 3–6 SD • Hal. 1–48)
+                {institutionName} • Kurikulum Juz 2 (Kelas 3–6 SD • Hal. 1–48)
               </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
             <div className="flex items-center gap-2 bg-black/25 border border-[#E6CFA8]/35 px-3 py-1.5 rounded-xl">
               <School className="w-4 h-4 text-[#F3D8A8]" />
               <span className="text-xs text-[#EADBC8] hidden sm:inline">Kelas Aktif:</span>
@@ -1691,7 +2394,25 @@ export default function App() {
               </select>
             </div>
 
-            <div className="flex items-center gap-2.5 bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
+            {/* Tombol Panel Admin HANYA muncul untuk Admin */}
+            {isAdmin && (
+              <button
+                type="button"
+                onClick={() => setShowAdminModal(true)}
+                className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7EFE2] hover:bg-[#EFE3D0] text-[#4A0E17] text-xs font-extrabold transition-all cursor-pointer shadow-xs"
+                title="Kelola Guru, Admin & Cadangan Data"
+              >
+                <Settings className="w-3.5 h-3.5" />
+                <span>Panel Admin</span>
+                {pendingTeachers.length > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-red-600 text-white text-[10px] font-extrabold">
+                    {pendingTeachers.length}
+                  </span>
+                )}
+              </button>
+            )}
+
+            <div className="flex items-center gap-2 bg-white/10 px-3 py-1.5 rounded-xl border border-white/15">
               <div className="w-7 h-7 rounded-full bg-[#F7EFE2]/20 border border-[#E6CFA8] text-[#F3D8A8] flex items-center justify-center text-xs font-bold">
                 {currentUser.name.charAt(0)}
               </div>
@@ -1699,8 +2420,12 @@ export default function App() {
                 <div className="text-xs font-bold leading-none text-[#FFFDF9]">
                   {currentUser.name}
                 </div>
-                <div className="text-[10px] text-[#EADBC8] mt-0.5">
-                  {currentUser.code} • {currentUser.role}
+                <div className="text-[10px] text-[#F3D8A8] mt-0.5 font-semibold">
+                  {currentUser.isPrimaryAdmin
+                    ? 'Admin Utama (Akses Penuh)'
+                    : isAdmin
+                    ? 'Admin (Akses Penuh)'
+                    : 'Guru Terdaftar (Mengajar)'}
                 </div>
               </div>
             </div>
@@ -1710,17 +2435,18 @@ export default function App() {
               onClick={() => {
                 setCurrentUser(null);
                 setIsTimerRunning(false);
+                setAuthTab('login');
               }}
               className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-[#FFFDF9] text-xs font-bold transition-all cursor-pointer"
-              title="Ganti Akun Mu'allim"
+              title="Keluar / Ganti Akun"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Ganti Guru</span>
+              <span>Keluar</span>
             </button>
           </div>
         </div>
 
-        {/* Bilah Navigasi 4 Tahap — Selaras Juz 1 */}
+        {/* Bilah Navigasi 4 Tahap */}
         <div className="bg-black/25 border-t border-[#E6CFA8]/20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 overflow-x-auto">
             <nav className="flex items-center justify-between min-w-[640px] gap-2">
@@ -1853,7 +2579,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Filter Jenjang Kelas 3–6 SD */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-1.5 bg-[#FFFDF9] p-1.5 rounded-xl border border-[#E5D5BE] shadow-sm">
                 {[
@@ -1881,12 +2606,12 @@ export default function App() {
               <div className="text-xs text-[#5C232C] flex items-center gap-1.5">
                 <Award className="w-4 h-4 text-[#5E1420]" />
                 <span>
-                  Kartu berbingkai tegas menandakan <strong>Milestone Evaluasi Semester / Kenaikan</strong>
+                  Kartu berbingkai tegas menandakan{' '}
+                  <strong>Milestone Evaluasi Semester / Kenaikan</strong>
                 </span>
               </div>
             </div>
 
-            {/* Grid Kartu Silabus */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {filteredUnits.map((unit) => {
                 const prog = unitProgress[activeClass]?.[unit.id] || {
@@ -2112,8 +2837,7 @@ export default function App() {
                   METODE AL-ISHLAH — JUZ 2 ({currentUnit.halaman.toUpperCase()})
                 </h2>
                 <p className="text-xs text-[#6B212C]">
-                  Gerakan Nasional Pengentasan Buta Aksara Al-Qur'an (LPQQ Indonesia) •{' '}
-                  {currentUnit.kelas} ({currentUnit.fase})
+                  {institutionName} • {currentUnit.kelas} ({currentUnit.fase})
                 </p>
               </div>
 
@@ -2206,9 +2930,7 @@ export default function App() {
                             • Mu'allim membuka kelas dengan salam, doa pembuka majelis, dan
                             muroja'ah halaman sebelumnya secara klasikal.
                           </p>
-                          <p>
-                            • Ringkasan Materi: {currentUnit.ringkasan}
-                          </p>
+                          <p>• Ringkasan Materi: {currentUnit.ringkasan}</p>
                         </td>
                       </tr>
                       <tr>
@@ -2279,7 +3001,7 @@ export default function App() {
                   <div>
                     <p className="text-[#6B212C]">Mengetahui,</p>
                     <p className="font-bold text-[#3D0B13]">
-                      Kepala Sekolah / Koordinator Al-Qur'an
+                      Kepala {institutionName} / Koordinator
                     </p>
                   </div>
                   <div>
@@ -2382,33 +3104,35 @@ export default function App() {
               </div>
             </div>
 
-            {/* Pengaturan Link Google Drive PDF */}
-            <div className="bg-[#FFFDF9] border border-[#E5D5BE] rounded-2xl p-4 sm:p-5 space-y-3">
-              <div>
-                <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#4A0E17]">
-                  Tautan Modul PDF Juz 2 (Google Drive)
-                </h3>
-                <p className="text-xs text-[#6B212C] mt-0.5">
-                  Tempel link berbagi file PDF Juz 2 dari Google Drive (pastikan akses{' '}
-                  <em>Siapa saja yang memiliki link</em>), lalu klik Simpan.
-                </p>
+            {/* Pengaturan Link Google Drive PDF — Hanya dapat diubah oleh Admin */}
+            {isAdmin && (
+              <div className="bg-[#FFFDF9] border border-[#E5D5BE] rounded-2xl p-4 sm:p-5 space-y-3">
+                <div>
+                  <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#4A0E17]">
+                    Tautan Modul PDF Juz 2 (Khusus Pengaturan Admin)
+                  </h3>
+                  <p className="text-xs text-[#6B212C] mt-0.5">
+                    Tempel link berbagi file PDF Juz 2 dari Google Drive (pastikan akses{' '}
+                    <em>Siapa saja yang memiliki link</em>), lalu klik Simpan.
+                  </p>
+                </div>
+                <form onSubmit={handleSavePdfUrl} className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="url"
+                    value={pdfInput}
+                    onChange={(e) => setPdfInput(e.target.value)}
+                    placeholder="https://drive.google.com/file/d/ID_FILE_PDF_JUZ_2/preview"
+                    className="flex-1 px-3.5 py-2 rounded-xl border border-[#D8C3A5] bg-[#FBF7F0] text-xs text-[#3D0B13] focus:outline-none focus:ring-2 focus:ring-[#5E1420]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-xl bg-[#5E1420] hover:bg-[#4A0E17] text-[#FFFDF9] text-xs font-bold cursor-pointer shrink-0"
+                  >
+                    Simpan & Muat PDF
+                  </button>
+                </form>
               </div>
-              <form onSubmit={handleSavePdfUrl} className="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="url"
-                  value={pdfInput}
-                  onChange={(e) => setPdfInput(e.target.value)}
-                  placeholder="https://drive.google.com/file/d/ID_FILE_PDF_JUZ_2/preview"
-                  className="flex-1 px-3.5 py-2 rounded-xl border border-[#D8C3A5] bg-[#FBF7F0] text-xs text-[#3D0B13] focus:outline-none focus:ring-2 focus:ring-[#5E1420]"
-                />
-                <button
-                  type="submit"
-                  className="px-4 py-2 rounded-xl bg-[#5E1420] hover:bg-[#4A0E17] text-[#FFFDF9] text-xs font-bold cursor-pointer shrink-0"
-                >
-                  Simpan & Muat PDF
-                </button>
-              </form>
-            </div>
+            )}
 
             <div className="bg-[#FFFDF9] rounded-3xl border border-[#E5D5BE] shadow-sm overflow-hidden">
               <div className="bg-[#FBF7F0] border-b border-[#E5D5BE] px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -2454,45 +3178,55 @@ export default function App() {
         )}
 
         {/* ================================================================ */}
-        {/* LANGKAH 4: BUKU KONTROL TALAQQI SISWA                            */}
+        {/* LANGKAH 4: BUKU KONTROL TALAQQI SISWA (HAK AKSES TERPISAH)       */}
         {/* ================================================================ */}
         {activeStep === 'kontrol' && (
           <div className="space-y-6">
             <div className="bg-[#FFFDF9] rounded-2xl p-5 sm:p-6 shadow-sm border border-[#E5D5BE] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <div className="flex items-center gap-2 mb-1">
+                <div className="flex flex-wrap items-center gap-2 mb-1">
                   <span className="px-2.5 py-0.5 rounded-md bg-[#5E1420] text-[#FFFDF9] text-xs font-extrabold">
                     {activeClass}
                   </span>
                   <span className="text-xs text-[#6B212C]">
-                    Mu'allim Penyimak: <strong>{currentUser.name}</strong>
+                    Penyimak: <strong>{currentUser.name}</strong>
                   </span>
                 </div>
                 <h2 className="text-xl sm:text-2xl font-extrabold text-[#3D0B13]">
                   Buku Kontrol Talaqqi & Laporan Orang Tua
                 </h2>
                 <p className="text-xs sm:text-sm text-[#5C232C] mt-0.5">
-                  Catat capaian halaman Juz 2 (1–48) setiap siswa pada rombel{' '}
+                  Catat capaian halaman Juz 2 (1–48) dan hasil simakan setiap siswa pada rombel{' '}
                   <strong>{activeClass}</strong>.
                 </p>
               </div>
 
-              <form onSubmit={handleAddStudent} className="flex items-center gap-2">
-                <input
-                  type="text"
-                  value={newStudentName}
-                  onChange={(e) => setNewStudentName(e.target.value)}
-                  placeholder={`Nama siswa baru ${activeClass}...`}
-                  className="px-3.5 py-2.5 rounded-xl border border-[#D8C3A5] bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#5E1420] w-48 sm:w-60"
-                />
-                <button
-                  type="submit"
-                  className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#5E1420] hover:bg-[#4A0E17] text-[#FFFDF9] text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Tambah Siswa</span>
-                </button>
-              </form>
+              {/* Form Tambah Siswa HANYA tersedia untuk Admin */}
+              {isAdmin ? (
+                <form onSubmit={handleAddStudent} className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={newStudentName}
+                    onChange={(e) => setNewStudentName(e.target.value)}
+                    placeholder={`Nama siswa baru ${activeClass}...`}
+                    className="px-3.5 py-2.5 rounded-xl border border-[#D8C3A5] bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-[#5E1420] w-48 sm:w-60"
+                  />
+                  <button
+                    type="submit"
+                    className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#5E1420] hover:bg-[#4A0E17] text-[#FFFDF9] text-xs sm:text-sm font-bold transition-all cursor-pointer shrink-0"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Tambah Siswa</span>
+                  </button>
+                </form>
+              ) : (
+                <div className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-[#F3E9DA] border border-[#D8C3A5] text-[#4A0E17] text-xs font-semibold">
+                  <Lock className="w-4 h-4 text-[#5E1420] shrink-0" />
+                  <span>
+                    Mode Guru: Anda dapat menilai talaqqi siswa (penambahan/penghapusan siswa oleh Admin).
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -2519,16 +3253,16 @@ export default function App() {
                   <thead className="bg-[#5E1420] text-[#FFFDF9]">
                     <tr>
                       <th className="py-3.5 px-4 font-bold">Nama Siswa</th>
-                      <th className="py-3.5 px-4 font-bold w-28 text-center">
+                      <th className="py-3.5 px-4 font-bold w-24 text-center">
                         Juz 2 Hal.
                       </th>
-                      <th className="py-3.5 px-4 font-bold w-44">Hasil Simakan</th>
+                      <th className="py-3.5 px-4 font-bold w-40">Hasil Simakan</th>
                       <th className="py-3.5 px-4 font-bold">
                         Catatan Tajwid / Makhroj
                       </th>
                       <th className="py-3.5 px-4 font-bold">Penyimak Terakhir</th>
-                      <th className="py-3.5 px-4 font-bold text-center w-32">
-                        Laporan Ortu
+                      <th className="py-3.5 px-4 font-bold text-center w-36">
+                        {isAdmin ? 'Aksi & Laporan' : 'Laporan Ortu'}
                       </th>
                     </tr>
                   </thead>
@@ -2536,8 +3270,10 @@ export default function App() {
                     {classStudents.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="py-8 text-center text-[#6B212C]">
-                          Belum ada data siswa di {activeClass}. Silakan tambahkan nama
-                          siswa di atas.
+                          Belum ada data siswa di {activeClass}.{' '}
+                          {isAdmin
+                            ? 'Silakan tambahkan nama siswa di atas.'
+                            : 'Hubungi Admin Utama untuk menambahkan daftar siswa kelas ini.'}
                         </td>
                       </tr>
                     ) : (
@@ -2594,7 +3330,7 @@ export default function App() {
                                   handleUpdateStudent(student.id, 'catatan', e.target.value)
                                 }
                                 placeholder="Catatan tajwid / makhroj..."
-                                className="w-full min-w-[200px] px-3 py-1.5 rounded-lg border border-[#D8C3A5] bg-white text-xs text-[#3D0B13] focus:outline-none focus:ring-2 focus:ring-[#5E1420]"
+                                className="w-full min-w-[180px] px-3 py-1.5 rounded-lg border border-[#D8C3A5] bg-white text-xs text-[#3D0B13] focus:outline-none focus:ring-2 focus:ring-[#5E1420]"
                               />
                             </td>
 
@@ -2607,28 +3343,45 @@ export default function App() {
                               </div>
                             </td>
 
-                            <td className="py-3.5 px-4 text-center">
-                              <button
-                                type="button"
-                                onClick={() => handleCopyWA(student)}
-                                className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                                  copiedId === student.id
-                                    ? 'bg-[#5E1420] text-[#FFFDF9]'
-                                    : 'bg-[#F3E9DA] hover:bg-[#E8D8C2] text-[#4A0E17] border border-[#D8C3A5]'
-                                }`}
-                              >
-                                {copiedId === student.id ? (
-                                  <>
-                                    <Check className="w-3.5 h-3.5" />
-                                    <span>Tersalin</span>
-                                  </>
-                                ) : (
-                                  <>
-                                    <Copy className="w-3.5 h-3.5" />
-                                    <span>Salin WA</span>
-                                  </>
+                            <td className="py-3.5 px-4">
+                              <div className="flex items-center justify-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyWA(student)}
+                                  className={`inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                                    copiedId === student.id
+                                      ? 'bg-[#5E1420] text-[#FFFDF9]'
+                                      : 'bg-[#F3E9DA] hover:bg-[#E8D8C2] text-[#4A0E17] border border-[#D8C3A5]'
+                                  }`}
+                                  title="Salin Laporan WhatsApp Orang Tua"
+                                >
+                                  {copiedId === student.id ? (
+                                    <>
+                                      <Check className="w-3.5 h-3.5" />
+                                      <span>Tersalin</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Copy className="w-3.5 h-3.5" />
+                                      <span>Salin WA</span>
+                                    </>
+                                  )}
+                                </button>
+
+                                {/* Tombol Hapus Siswa HANYA tampil untuk Admin */}
+                                {isAdmin && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      handleDeleteStudent(student.id, student.nama)
+                                    }
+                                    className="p-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 transition-all cursor-pointer"
+                                    title={`Hapus ${student.nama}`}
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
                                 )}
-                              </button>
+                              </div>
                             </td>
                           </tr>
                         );
